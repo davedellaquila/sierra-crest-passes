@@ -138,6 +138,96 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--ink2);font
 #cam-lightbox .lb-cap a{color:#e3b341}
 #cam-lightbox .lb-x{position:absolute;top:10px;right:14px;background:none;border:none;color:#ece8da;font-size:30px;cursor:pointer;line-height:1;padding:10px}
 </style>
+<style id="rd-style">
+/* ——— Redesign (Jonny's proposal, approved by Dave Nov 30, 2026): the crest is the navigator ——— */
+.view[hidden]{display:none}
+.log-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:4px 0 10px}
+.view-title{font-family:"Newsreader",serif;font-weight:900;font-size:clamp(28px,4vw,40px);margin:0;line-height:1}
+.view-sub{margin:4px 0 0;color:var(--ink2);font-size:15px}
+.log-actions{display:flex;gap:8px;flex-wrap:wrap}
+.scrub-block{margin:10px 0 4px}
+.scrub-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.scrub-ends{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink2);padding:0 2px}
+svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.pill{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:40px}
+.pill.on{background:var(--ink);color:var(--paper)}
+.pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fresh-line{font-size:12.5px;color:var(--ink2);margin:4px 0 8px;line-height:1.5}
+.list2{border-top:1px solid var(--line)}
+.lrow{display:flex;gap:10px;align-items:center;width:100%;padding:9px 6px;border:none;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.lrow:hover{background:rgba(180,83,42,.06)}
+.lrow.lit{background:var(--green-bg);box-shadow:inset 4px 0 0 var(--green)}
+.lthumb{width:64px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#0c0f0c;border:1px solid var(--line)}
+.ltile{width:64px;height:48px;flex-shrink:0;display:block;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:var(--paper2)}
+.ltile svg{width:64px;height:48px;display:block}
+.fitem .ftile svg{width:100px;height:66px;display:block}
+.lmain{flex:1;min-width:0}
+.lname{font-family:"Newsreader",serif;font-weight:700;font-size:19px;line-height:1.15}
+.lsub{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lstat{margin-left:auto;text-align:right;font-weight:700;font-size:13.5px;white-space:nowrap;padding-left:8px}
+.sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.st-open{color:var(--green)} .st-open .sdot{background:var(--green)}
+.st-chain{color:#a8741a} .st-chain .sdot{background:#c98f1f}
+.st-check{color:#5b7186} .st-check .sdot{background:#7d94a8}
+.st-closed{color:#b3401e} .st-closed .sdot{background:#b3401e}
+@media (prefers-color-scheme: dark){ .st-chain{color:#e0aa4e} .st-check{color:#9db4c6} .st-closed{color:#e07a5f} }
+/* Pass view */
+.pass-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.pass-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.pass-grid{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#0c0f0c;border:1px solid var(--map-border)}
+.stage img.stage-photo{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.stage .stage-panelbox{aspect-ratio:16/10;background:var(--paper2);display:flex;align-items:center;justify-content:center}
+.stage .stage-panelbox svg{width:100%;height:100%;display:block}
+.nav-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,253,246,.93);color:#1c231c;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px rgba(0,0,0,.35);z-index:3}
+.nav-arrow.prev{left:10px}.nav-arrow.next{right:10px}
+.nav-arrow:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pos-pill{position:absolute;right:12px;bottom:12px;background:rgba(18,20,18,.85);color:#f5f1e3;border-radius:999px;padding:5px 13px;font-weight:700;font-size:13px;z-index:3}
+.stage-cap{font-size:13.5px;color:var(--ink2);line-height:1.55;margin:8px 2px 0}
+.stage-cap b{color:var(--ink)}
+.facts .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:2px 0 6px}
+.facts h2{font-family:"Newsreader",serif;font-weight:900;font-size:clamp(30px,4.4vw,44px);line-height:1;margin:0 0 4px}
+.p-sub{color:var(--ink2);font-size:16px;margin:0 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-weight:700;font-size:13.5px;border:1.5px solid currentColor}
+.chip.st-open{background:var(--green-bg)}
+.chip.st-chain{background:rgba(201,143,31,.14)}
+.chip.st-check{background:rgba(125,148,168,.16)}
+.chip.st-closed{background:rgba(179,64,30,.12)}
+.chip.crossed{background:var(--green-bg);color:var(--green)}
+.chip.notyet{background:transparent;color:var(--ink2)}
+.status-note{font-size:15px;line-height:1.6;margin:0 0 8px}
+.p-coords{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink2);margin:0 0 14px}
+.fact-btns{display:flex;gap:8px;flex-wrap:wrap}
+.fact-btns .btn{min-height:44px}
+/* Filmstrip */
+.film{display:flex;gap:12px;overflow-x:auto;padding:10px 2px 12px;scroll-behavior:smooth}
+.fitem{flex:0 0 auto;width:100px;background:none;border:none;padding:0;cursor:pointer;text-align:left;color:var(--ink2);font:inherit}
+.fitem img,.fitem .ftile{width:100px;height:66px;object-fit:cover;border-radius:9px;display:block;border:2px solid var(--line);background:#0c0f0c}
+.fitem .ftile{background:var(--paper2)}
+.fitem .fn{font-size:12px;line-height:1.3;margin-top:5px}
+.fitem .fn b{display:block;font-size:12.5px}
+.fitem.cur{color:var(--ink)}
+.fitem.cur img,.fitem.cur .ftile{border-color:var(--rust);box-shadow:0 0 0 2px var(--rust)}
+.fitem:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Tour */
+#tour{position:fixed;inset:0;z-index:300;background:var(--paper);color:var(--ink);display:none;flex-direction:column;padding:16px 18px calc(14px + env(safe-area-inset-bottom));overflow:auto}
+#tour.open{display:flex}
+.tour-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:0 auto;width:100%}
+.tour-stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;max-width:1100px;margin:0 auto;perspective:1300px;padding:10px 0}
+.tour-card{width:100%;transition:transform .85s ease;transform-style:preserve-3d}
+.tour-card.tilt-a{transform:rotateY(-6.5deg) rotateX(1.6deg)}
+.tour-card.tilt-b{transform:rotateY(6.5deg) rotateX(1.6deg)}
+.tour-card img.tour-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;border:1px solid var(--map-border);background:#0c0f0c}
+.tour-card .stage-panelbox{aspect-ratio:16/9;background:var(--paper2);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.tour-card .stage-panelbox svg{width:100%;height:100%;display:block}
+.tour-cap{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:12px}
+.tour-cap h3{font-family:"Newsreader",serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin:0;line-height:1}
+.tour-cap p{margin:0;color:var(--ink2);font-size:15px}
+.tour-scrub{max-width:1100px;margin:0 auto;width:100%}
+@media (prefers-reduced-motion: reduce){ .tour-card{transition:none} .film{scroll-behavior:auto} }
+</style>
 </head>
 <body>
 <header class="masthead">
@@ -155,77 +245,133 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--ink2);font
 </header>
 
 <div class="wrap">
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Map view">
-      <button id="btnTopo" class="active" onclick="setMode('topo')">Topographic</button>
-      <button id="btnSat" onclick="setMode('sat')">Satellite</button>
-      <button id="btn3d" onclick="setMode('3d')">3D Terrain</button>
+  <!-- ——— THE LOG ——— -->
+  <div id="view-log" class="view">
+    <div class="log-head">
+      <div>
+        <h2 class="view-title">The Crossing Log</h2>
+        <p class="view-sub" id="logSub">27 of 29 crossed · crest order, north → south</p>
+      </div>
+      <div class="log-actions">
+        <button class="btn" onclick="enterTour()">▶ Tour the crest</button>
+        <button class="btn" onclick="scrollToMap()">See the map ↓</button>
+      </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button id="rotateBtn" class="btn" onclick="toggleRotate()" disabled style="opacity:.45">⟳ Rotate — 3D only</button>
-      <button class="btn" onclick="fitAll()">Fit all passes</button>
+    <div class="scrub-block">
+      <div class="scrub-label">The crest — tap a dot to jump</div>
+      <div id="scrubLog"></div>
+      <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
     </div>
-    <div class="legend"><span><span class="dot done">✓</span>Crossed</span><span><span class="dot open"></span>Not yet</span><span style="color:var(--rust);font-weight:700">— — Crest line, N → S</span></div>
+    <div class="pills" id="pills" role="group" aria-label="Filter the log"></div>
+    <p class="fresh-line" id="freshLine"></p>
+    <div class="list2" id="passList"></div>
+
+    <div class="notes">
+      <div class="note"><h3 id="bookNoteTitle">In the book — 27 crossed</h3><p id="bookNoteText"></p></div>
+      <div class="note"><h3>How the crest reads</h3><p>The rust line joins the passes in latitude order, north to south, so you can trace the spine at a glance. It is a crest diagram, not a driving route — several passes sit on spurs (US-395 summits, Nevada-side crossings) just off the main divide.</p></div>
+      <div class="note"><h3>Season note</h3><p>The high passes — Tioga, Sonora, Ebbetts, Monitor, Kaiser — are seasonal and close with snow. Carson (SR-88) and Donner Summit (I-80) are the all-weather workhorses. Plan the remaining high ones for late spring through fall.</p></div>
+    </div>
+
+    <div class="controls" style="margin-top:24px">
+      <div class="seg" role="group" aria-label="Map view">
+        <button id="btnTopo" class="active" onclick="setMode('topo')">Topographic</button>
+        <button id="btnSat" onclick="setMode('sat')">Satellite</button>
+        <button id="btn3d" onclick="setMode('3d')">3D Terrain</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button id="rotateBtn" class="btn" onclick="toggleRotate()" disabled style="opacity:.45">⟳ Rotate — 3D only</button>
+        <button class="btn" onclick="fitAll()">Fit all passes</button>
+      </div>
+      <div class="legend"><span><span class="dot done">✓</span>Crossed</span><span><span class="dot open"></span>Not yet</span><span style="color:var(--rust);font-weight:700">— — Crest line, N → S</span></div>
+    </div>
+    <div class="map-card" id="mapCard">
+      <div id="map" aria-label="Interactive map of Sierra Nevada passes"></div>
+      <div class="map-foot"><span id="mapHint">Topographic — OpenTopoMap, with shaded relief at wide zoom. Tap any pass to fly in — contour lines draw at close zoom. Drag to pan, pinch or scroll to zoom.</span><span>Sources: OpenTopoMap / Esri World Imagery • Elevations &amp; coordinates as supplied</span></div>
+    </div>
+
+    <div class="log-tools">
+      <h3>Keep your updated log</h3>
+      <p>Marking a pass updates the map, the profile, and the totals above right away. To keep the changes, copy or download the crossed list and send it to Astro — the next update of this page will bake it in.</p>
+      <div class="tool-row">
+        <button class="tool-btn" onclick="copyCrossedList()">Copy crossed list</button>
+        <button class="tool-btn" onclick="downloadLog()">Download log (.txt)</button>
+      </div>
+      <div class="tool-status" id="toolStatus" aria-live="polite"></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink2);line-height:1.6;margin:10px 2px 0">The log reads in crest order, north to south — the geography is the order. Tap the ✓ circle on a row to mark a crossing; tap the row to open the pass.</p>
   </div>
 
-  <div class="grid">
-    <section>
-      <div class="map-card">
-        <div id="map" aria-label="Interactive map of Sierra Nevada passes"></div>
-        <div class="map-foot"><span id="mapHint">Topographic — OpenTopoMap, with shaded relief at wide zoom. Tap any pass to fly in — contour lines draw at close zoom. Drag to pan, pinch or scroll to zoom.</span><span>Sources: OpenTopoMap / Esri World Imagery • Elevations &amp; coordinates as supplied</span></div>
-      </div>
-
-      <div class="profile">
-        <h2>The crest in profile — north to south</h2>
-        <p>Each dot is a pass in crest order. Green is crossed. The range stays high through the central Sierra, then steps down toward Tehachapi.</p>
-        <svg id="profileSvg" viewBox="0 0 900 190" role="img" aria-label="Elevation profile of the 29 passes from north to south"></svg>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);font-family:'IBM Plex Mono',monospace;padding-bottom:6px"><span>NORTH — MORGAN SUMMIT 5,760 FT</span><span>TEHACHAPI 4,064 FT — SOUTH</span></div>
-      </div>
-
-      <div class="notes">
-        <div class="note"><h3 id="bookNoteTitle">In the book — 27 crossed</h3><p id="bookNoteText"><strong>Tioga Pass (9,943 ft)</strong> · <strong>Sonora Pass (9,624 ft)</strong> · <strong>Minaret Summit (9,175 ft)</strong> · <strong>Sherman Pass (9,140 ft)</strong> · <strong>Mount Rose Summit (8,946 ft)</strong> · <strong>Ebbetts Pass (8,732 ft)</strong> · <strong>Carson Pass (8,573 ft)</strong> · <strong>Monitor Pass (8,321 ft)</strong> · <strong>Conway Summit (8,143 ft)</strong> · <strong>Pacific Grade Summit (8,051 ft)</strong> · <strong>Deadman Summit (8,047 ft)</strong> · <strong>Luther Pass (7,735 ft)</strong> · <strong>Devil's Gate Pass (7,519 ft)</strong> · <strong>Echo Summit (7,377 ft)</strong> · <strong>Daggett Pass (7,339 ft)</strong> · <strong>Donner Summit (7,239 ft)</strong> · <strong>Brockway Summit (7,199 ft)</strong> · <strong>Spooner Summit (7,158 ft)</strong> · <strong>Donner Pass (7,088 ft)</strong> · <strong>Yuba Pass (6,709 ft)</strong> · <strong>Sherwin Summit (6,426 ft)</strong> · <strong>Little Truckee Summit (6,400 ft)</strong> · <strong>Greenhorn Summit (6,092 ft)</strong> · <strong>Morgan Summit (5,760 ft)</strong> · <strong>Walker Pass (5,246 ft)</strong> · <strong>Beckwourth Pass (5,212 ft)</strong> · <strong>Tehachapi Summit (4,064 ft)</strong>. 8 of the top nine by elevation are in the book.</p></div>
-        <div class="note"><h3>How the crest reads</h3><p>The rust line joins the passes in latitude order, north to south, so you can trace the spine at a glance. It is a crest diagram, not a driving route — several passes sit on spurs (US-395 summits, Nevada-side crossings) just off the main divide.</p></div>
-        <div class="note"><h3>Season note</h3><p>The high passes — Tioga, Sonora, Ebbetts, Monitor, Kaiser — are seasonal and close with snow. Carson (SR-88) and Donner Summit (I-80) are the all-weather workhorses. Plan the remaining high ones for late spring through fall.</p></div>
-      </div>
-    </section>
-
-    <aside>
-      <div class="detail" id="detailCard" aria-live="polite">
-        <div class="big-elev" id="dElev">Select a pass</div>
-        <h2 id="dName">Tap a marker or a name in the list</h2>
-        <p id="dText">Crossed passes are filled green with a check. Open markers are still on the list. The detail for any pass — road, elevation, and status — appears here and on the map.</p>
-        <div class="cam" id="dCam" hidden></div>
-        <button class="toggle-btn" id="dToggle" onclick="toggleSelected()" disabled>Select a pass to mark it</button>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h2>All 29 — by elevation</h2><span>Tap ○ to mark crossed · tap name to fly there · 📷 = live camera</span></div>
-        <div class="list" id="passList"></div>
-      </div>
-      <div class="log-tools">
-        <h3>Keep your updated log</h3>
-        <p>Marking a pass updates the map, the profile, and the totals above right away. To keep the changes, copy or download the crossed list and send it to Astro — the next update of this page will bake it in.</p>
-        <div class="tool-row">
-          <button class="tool-btn" onclick="copyCrossedList()">Copy crossed list</button>
-          <button class="tool-btn" onclick="downloadLog()">Download log (.txt)</button>
+  <!-- ——— THE PASS VIEW ——— -->
+  <div id="view-pass" class="view" hidden>
+    <div class="pass-top">
+      <button class="btn" onclick="goLog()">← Back to the log</button>
+      <button class="btn" onclick="enterTour()">▶ Tour the crest</button>
+    </div>
+    <div class="pass-grid">
+      <div>
+        <div class="stage" id="stage">
+          <img class="stage-photo" id="stageImg" alt="" hidden>
+          <div class="stage-panelbox" id="stagePanel" hidden></div>
+          <button class="nav-arrow prev" id="arrPrev" aria-label="Previous pass (north)">‹</button>
+          <button class="nav-arrow next" id="arrNext" aria-label="Next pass (south)">›</button>
+          <span class="pos-pill" id="posPill">1 of 29</span>
         </div>
-        <div class="tool-status" id="toolStatus" aria-live="polite"></div>
+        <p class="stage-cap" id="stageCap"></p>
       </div>
-      <p style="font-size:12.5px;color:var(--ink2);line-height:1.6;margin:10px 2px 0">List is ranked highest to lowest. The map's crest line runs in geographic order (north → south), which is a different sequence — that's why Tioga, the highest, sits mid-map.</p>
-    </aside>
+      <div class="facts">
+        <p class="kicker">Sierra Crest Passes — The Crossing Log</p>
+        <h2 id="pName">—</h2>
+        <p class="p-sub" id="pSub">—</p>
+        <p class="chips"><span class="chip" id="pStatusChip"></span><span class="chip" id="pCrossChip"></span></p>
+        <p class="status-note" id="pStatusNote"></p>
+        <p class="fresh-line" id="pFresh"></p>
+        <p class="p-coords" id="pCoords"></p>
+        <div class="fact-btns">
+          <button class="btn" id="pToggle"></button>
+          <button class="btn" id="pMapBtn">See it on the map →</button>
+        </div>
+      </div>
+    </div>
+    <div class="scrub-block">
+      <div class="scrub-label">The crest — tap a dot to jump</div>
+      <div id="scrubPass"></div>
+      <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
+    </div>
+    <div class="film" id="film" aria-label="Neighboring passes"></div>
   </div>
 </div>
 
 <footer>29 principal paved passes on and near the Sierra crest, including Nevada-side Carson Range crossings (Mount Rose, Daggett, Spooner). “CR” in the original question read as the California crest. Crossed status reflects Dave's log as of November 2026: Tioga, Sonora, Sherman, Mount Rose, Ebbetts, Carson, Monitor, Pacific Grade, Deadman, Luther, Devil's Gate, Echo, Daggett, Donner Summit, Donner Pass, Conway, Spooner, Sherwin, Little Truckee, Brockway, Yuba, Greenhorn, Morgan, Walker, Beckwourth, Tehachapi, and Minaret. Map: MapLibre GL — Topographic © OpenStreetMap contributors, SRTM / OpenTopoMap (CC-BY-SA); Satellite © Esri, Maxar, Earthstar Geographics; terrain shading and 3D relief from AWS Terrain Tiles (Terrarium). Live camera stills are credited on each pass’s card and refreshed in place — Caltrans CCTV for the road cameras, and the resorts’ own live stills for Sonora Pass (Dodge Ridge) and the SR-4 passes (Bear Valley); other resort camera pages are linked, not copied.</footer>
+
+<!-- ——— THE TOUR ——— -->
+<div id="tour" role="dialog" aria-modal="true" aria-label="Tour the crest">
+  <div class="tour-top">
+    <span class="scrub-label">▶ Touring the crest — north to south</span>
+    <span style="display:flex;gap:8px">
+      <button class="btn" id="tourPause" onclick="toggleTourPause()">❚❚ Pause</button>
+      <button class="btn" onclick="exitTour()">✕ Exit tour</button>
+    </span>
+  </div>
+  <div class="tour-stage">
+    <div class="tour-card" id="tourCard">
+      <img class="tour-photo" id="tourImg" alt="">
+      <div class="stage-panelbox" id="tourPanel" hidden></div>
+      <div class="tour-cap"><h3 id="tourName">—</h3><p id="tourSub"></p><p id="tourStat"></p></div>
+    </div>
+  </div>
+  <div class="tour-scrub">
+    <div id="scrubTour"></div>
+    <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
+  </div>
+</div>
 
 <div id="cam-lightbox" role="dialog" aria-modal="true" aria-label="Camera view, enlarged">
   <button class="lb-x" id="camLbX" aria-label="Close enlarged camera view">✕</button>
   <img id="camLbImg" alt="">
   <div class="lb-cap" id="camLbCap"></div>
 </div>
+
 <script>
-// Live pass cameras (Nov 25, 2026). Stills are Caltrans CCTV snapshots; each
-// label says what the camera actually shows. Passes with no camera anywhere
-// near them are simply absent — no far-away views borrowed.
 var CAMS={
 "Carson Pass":{img:"https://cwwp2.dot.ca.gov/data/d10/cctv/image/133ebsr88pinegrove/133ebsr88pinegrove.jpg",page:"https://cwwp2.dot.ca.gov/vm/loc/d10/133ebsr88pinegrove.htm",label:"SR-88 at Pine Grove (2,575 ft) — the foothill approach to Carson Pass; the only Caltrans camera on SR-88",links:[{t:"Kirkwood mountain cams — the Cornice Cam and friends, up at the pass",u:"https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx"}]},
 "Echo Summit":{img:"https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atechosummit/hwy50atechosummit.jpg",page:"https://cwwp2.dot.ca.gov/vm/loc/d3/hwy50atechosummit.htm",label:"US-50 at Echo Summit",links:[{t:"Sierra-at-Tahoe live cams",u:"https://www.sierraattahoe.com/live-cams/"}]},
@@ -246,44 +392,6 @@ var CAMS={
 "Sonora Pass":{img:"https://i.ytimg.com/vi/RjXOWYVMqA0/hqdefault_live.jpg",page:"https://www.youtube.com/watch?v=RjXOWYVMqA0",credit:"Dodge Ridge Summit Cam",label:"Dodge Ridge Summit Cam — the top of the ski area on SR-108, below Sonora Pass",links:[{t:"Dodge Ridge webcams — all three live cameras",u:"https://www.dodgeridge.com/webcams/"}]}
 };
 function camSrc(base){return base+(base.indexOf('?')<0?'?':'&')+'t='+Date.now();}
-function renderCam(p){
-  var box=document.getElementById('dCam'); if(!box) return;
-  var c=(typeof CAMS!=='undefined')?CAMS[p.name]:null;
-  if(!c){box.hidden=true;box.innerHTML='';return;}
-  var html='';
-  if(c.img){
-    var cred=c.credit||'Caltrans CCTV';
-    html+='<figure><img id="dCamImg" data-base="'+c.img+'" src="'+camSrc(c.img)+'" alt="Live camera: '+c.label+'"><figcaption><b>📷 Live camera</b> — '+c.label+'. '+(cred==='Caltrans CCTV'?'Caltrans CCTV still':'Still from the '+cred+', live')+', refreshed here every couple of minutes; tap the picture to enlarge. <a href="'+c.page+'" target="_blank" rel="noopener">Camera page ↗</a></figcaption></figure>';
-  }
-  if(c.links&&c.links.length){
-    html+='<p class="cam-links">'+(c.img?'More views: ':'📷 ')+c.links.map(function(l){return '<a href="'+l.u+'" target="_blank" rel="noopener">'+l.t+' ↗</a>';}).join(' · ')+'</p>';
-  }
-  box.innerHTML=html; box.hidden=false;
-  var img=document.getElementById('dCamImg');
-  if(img){
-    img.addEventListener('click',function(){openCamLb(c);});
-    img.addEventListener('error',function(){
-      box.innerHTML='<p class="cam-links">📷 The camera for this pass is not answering right now — <a href="'+c.page+'" target="_blank" rel="noopener">try its camera page ↗</a></p>';
-    });
-  }
-}
-function openCamLb(c){
-  var lb=document.getElementById('cam-lightbox'); if(!lb||!c.img) return;
-  var img=document.getElementById('camLbImg');
-  img.dataset.base=c.img; img.src=camSrc(c.img); img.alt='Live camera: '+c.label;
-  document.getElementById('camLbCap').innerHTML=c.label+' — '+(c.credit||'Caltrans CCTV')+'. <a href="'+c.page+'" target="_blank" rel="noopener">Open the camera page ↗</a>';
-  lb.classList.add('open');
-}
-function closeCamLb(){var lb=document.getElementById('cam-lightbox'); if(lb) lb.classList.remove('open');}
-document.getElementById('camLbX').addEventListener('click',closeCamLb);
-document.getElementById('cam-lightbox').addEventListener('click',function(e){if(e.target===this) closeCamLb();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape') closeCamLb();});
-setInterval(function(){
-  var img=document.getElementById('dCamImg');
-  if(img&&img.dataset.base) img.src=camSrc(img.dataset.base);
-  var lb=document.getElementById('cam-lightbox'), li=document.getElementById('camLbImg');
-  if(lb&&li&&lb.classList.contains('open')&&li.dataset.base) li.src=camSrc(li.dataset.base);
-},120000);
 </script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
@@ -318,48 +426,344 @@ var PASSES=[
 {name:"Beckwourth Pass",elev:5212,lat:39.79167,lon:-120.10778,road:"SR-70",crossed:true},
 {name:"Tehachapi Summit",elev:4064,lat:35.10222,lon:-118.28278,road:"SR-58",crossed:true}
 ];
+var STATUS={"Morgan Summit": {"g": "open", "label": "Open", "note": "no restrictions at the pass; one-way controlled traffic on SR-36’s coast stretch near US 101 (slide removal)"}, "Fredonyer Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-36"}, "Beckwourth Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-70"}, "Yuba Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-49"}, "Little Truckee Summit": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-89 north of Truckee"}, "Donner Summit": {"g": "chain", "label": "Chain controls", "note": "trucks are screened at Applegate (eastbound) and at Mogul, west of Reno (westbound), and must have maximum chains in their possession to proceed; no passenger-car chain requirement posted (Caltrans, 7:19 AM today)"}, "Donner Pass": {"g": "closed", "label": "Closed", "note": "gate shut at Donner Lake (CHP report, Wed Nov 18)"}, "Mount Rose Summit": {"g": "check", "label": "Check before you go", "note": "NDOT lists no current condition report for SR-431 this morning (segments last updated Nov 3–21); no chain control or closure posted"}, "Brockway Summit": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-267"}, "Spooner Summit": {"g": "check", "label": "Check before you go", "note": "no fresh NDOT read for the Nevada side this morning; Caltrans lists no restrictions on US-50"}, "Daggett Pass": {"g": "check", "label": "Check before you go", "note": "NDOT lists no current condition report for SR-207 this morning (last updated Nov 20); no chain control or closure posted"}, "Echo Summit": {"g": "open", "label": "Open", "note": "no restrictions reported on US-50"}, "Luther Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-89"}, "Carson Pass": {"g": "chain", "label": "Chain controls", "note": "R2 on SR-88 from 3.5 mi east of Silver Lake to 5 mi west of Picketts Jct: chains required on all vehicles except 4-wheel-drive with snow tires on all 4 wheels (Caltrans, 6:01 AM today; CHP CAD carries the same control, Martin Meadow to Red Lake Creek)"}, "Monitor Pass": {"g": "closed", "label": "Closed", "note": "for the winter, US 395 to SR-4 (Caltrans)"}, "Ebbetts Pass": {"g": "closed", "label": "Closed", "note": "for the winter, Mt. Reba turnoff to SR-89 (Caltrans)"}, "Pacific Grade Summit": {"g": "closed", "label": "Closed", "note": "for the winter, same SR-4 closure"}, "Devil's Gate Pass": {"g": "closed", "label": "Closed", "note": "for the winter, east of Strawberry toward US 395 (Caltrans)"}, "Sonora Pass": {"g": "closed", "label": "Closed", "note": "for the winter, same SR-108 closure; chain control on the open lower stretch, 5 mi west of Long Barn to 6 mi east of Strawberry"}, "Conway Summit": {"g": "open", "label": "Open", "note": "high wind prohibition in effect from Lee Vining to Bridgeport: campers, trailers, and permit loads may not travel it; regular cars unaffected (Caltrans, 7:19 AM today)"}, "Tioga Pass": {"g": "closed", "label": "Closed", "note": "closed for the season (Yosemite / Caltrans)"}, "Minaret Summit": {"g": "closed", "label": "Closed", "note": "SR-203 is closed from the Mammoth Mountain Inn to the Mono/Madera county line for the winter (Caltrans, read Mon Nov 30, 12:29 PM); chains or snow tires are required on the open lower stretch to Mammoth Mountain Main Lodge."}, "Deadman Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on US-395 at the pass (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Sherwin Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on US-395 at the pass (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Greenhorn Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on SR-155 (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Walker Pass": {"g": "open", "label": "Open", "note": "No restrictions reported on SR-178 (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Tehachapi Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on SR-58 (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Kaiser Pass": {"g": "closed", "label": "Closed", "note": "Kaiser Pass Road is gated past its first 5.6 miles for the season — the upper road closed Nov 15 (Sierra National Forest); the pass is unreachable by car until Memorial Day weekend."}, "Sherman Pass": {"g": "closed", "label": "Closed", "note": "Sherman Pass Road (Forest Route 22S05) is closed to passenger vehicles for the winter (Sequoia National Forest) — it reopens late May or early June, snow permitting."}};
+var STATUS_READ="Mon Nov 30, 2026";
+</script>
+<script>
+/* ——— Redesign app (Jonny's proposal, approved Nov 30, 2026) ——— */
 function fmt(n){return n.toLocaleString('en-US');}
-// Crest order: latitude descending (north -> south)
 var CREST=PASSES.slice().sort(function(a,b){return b.lat-a.lat;});
 var crestCoords=CREST.map(function(p){return [p.lon,p.lat];});
+function slugOf(p){return p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+function crestIdxOf(p){return CREST.indexOf(p);}
+function passIdxOf(p){return PASSES.indexOf(p);}
+var REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var FRESH_LINE='Road statuses read fresh '+STATUS_READ+' — Caltrans, NDOT and Forest Service reads, the same reads the Gazette prints in its Sierra Passes table.';
+function stOf(p){return STATUS[p.name]||{g:'check',label:'Check before you go',note:'No fresh read on file for this pass.'};}
+function camOf(p){return (typeof CAMS!=='undefined'&&CAMS[p.name])?CAMS[p.name]:null;}
 
-// ---- List ----
-var listEl=document.getElementById('passList');
-PASSES.forEach(function(p,i){
-  var row=document.createElement('div');row.className='row';row.id='row-'+i;
-  var chk=document.createElement('button');chk.type='button';chk.className='check-btn';chk.id='check-'+i;
-  chk.setAttribute('aria-pressed',p.crossed?'true':'false');
-  chk.setAttribute('aria-label','Mark '+p.name+' as '+(p.crossed?'not crossed':'crossed'));
-  chk.title=p.crossed?'Crossed — tap to undo':'Tap to mark as crossed';
-  chk.innerHTML='<span class="check '+(p.crossed?'done':'open')+'" aria-hidden="true">'+(p.crossed?'✓':'')+'</span>';
-  chk.addEventListener('click',function(){toggleCrossed(i);});
-  var main=document.createElement('button');main.type='button';main.className='row-main';
-  main.setAttribute('aria-label','Show '+p.name+', '+fmt(p.elev)+' feet, '+p.road);
-  main.innerHTML='<span class="rank">'+(i+1)+'</span><span class="main"><span class="name">'+p.name+((typeof CAMS!=='undefined'&&CAMS[p.name])?'<span class="cam-badge" title="Live camera in the detail card">📷</span>':'')+'</span><br><span class="road">'+p.road+' • '+p.lat.toFixed(3)+'°, '+p.lon.toFixed(3)+'°</span></span><span class="elev">'+fmt(p.elev)+' ft</span>';
-  main.addEventListener('click',function(){selectPass(i,true);});
-  row.appendChild(chk);row.appendChild(main);
-  listEl.appendChild(row);
-});
+/* ——— Crest profile art (tiles + stage panels for passes with no camera) ——— */
+function profilePoints(w,h,pad){
+  var max=10200,min=3400;
+  return CREST.map(function(p,i){
+    var x=pad+(w-2*pad)*(i/(CREST.length-1));
+    var y=pad+(h-2*pad)*(1-(p.elev-min)/(max-min));
+    return [x,y];
+  });
+}
+function profileSVG(p,w,h,big){
+  var pts=profilePoints(w,h,big?26:6);
+  var line=pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+  var ci=crestIdxOf(p), q=pts[ci];
+  var s='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Crest profile with '+p.name+' marked" preserveAspectRatio="none">';
+  s+='<polyline points="'+line+'" fill="none" stroke="#b4532a" stroke-width="'+(big?2.5:1.6)+'" stroke-linejoin="round"/>';
+  CREST.forEach(function(o,i){ if(i!==ci){ s+='<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="'+(big?3.5:2)+'" fill="'+(o.crossed?'#1a6b3c':'#fffdf6')+'" stroke="#8a8f82" stroke-width="1"/>'; }});
+  s+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(big?9:4.5)+'" fill="#b4532a" stroke="#fffdf6" stroke-width="2"/>';
+  if(big){
+    s+='<text x="'+Math.min(Math.max(q[0],70),w-70)+'" y="'+Math.max(q[1]-18,16)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#b4532a">'+p.name.toUpperCase()+' · '+fmt(p.elev)+' FT</text>';
+    s+='<text x="10" y="'+(h-8)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8a8f82">N</text>';
+    s+='<text x="'+(w-16)+'" y="'+(h-8)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8a8f82">S</text>';
+  }
+  return s+'</svg>';
+}
+function tileFor(p){ return profileSVG(p,128,96,false); }
 
-// ---- Profile SVG ----
-var profileCircles=[];
-(function(){
-  var svg=document.getElementById('profileSvg');var W=900,H=190,padL=34,padR=14,padT=16,padB=26;
-  var max=10200,min=3400;var NS='http://www.w3.org/2000/svg';
+/* ——— The scrubber (one SVG, generated from the same data as the list) ——— */
+function buildScrubber(el,currentCi,onSeek){
+  if(!el) return;
+  var W=900,H=120,padL=18,padR=18,padT=14,padB=14,max=10200,min=3400;
   function X(i){return padL+(W-padL-padR)*(i/(CREST.length-1));}
   function Y(e){return padT+(H-padT-padB)*(1-(e-min)/(max-min));}
-  [4000,6000,8000,10000].forEach(function(g){
-    var l=document.createElementNS(NS,'line');l.setAttribute('x1',padL);l.setAttribute('x2',W-padR);l.setAttribute('y1',Y(g));l.setAttribute('y2',Y(g));l.setAttribute('stroke','#d8cfb8');l.setAttribute('stroke-dasharray','3 4');svg.appendChild(l);
-    var t=document.createElementNS(NS,'text');t.setAttribute('x',4);t.setAttribute('y',Y(g)+4);t.setAttribute('font-size','10');t.setAttribute('fill','#8a8f82');t.setAttribute('font-family','IBM Plex Mono, monospace');t.textContent=(g/1000)+'k';svg.appendChild(t);
-  });
-  var pts=CREST.map(function(p,i){return X(i)+','+Y(p.elev);}).join(' ');
-  var pl=document.createElementNS(NS,'polyline');pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke','#b4532a');pl.setAttribute('stroke-width','2');svg.appendChild(pl);
+  var pts=CREST.map(function(p,i){return X(i).toFixed(1)+','+Y(p.elev).toFixed(1);}).join(' ');
+  var html='<svg class="scrub" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Crest scrubber — choose a pass">';
+  html+='<polyline points="'+pts+'" fill="none" stroke="#7d94a8" stroke-width="2" stroke-linejoin="round" opacity=".65"/>';
   CREST.forEach(function(p,i){
-    var c=document.createElementNS(NS,'circle');c.setAttribute('cx',X(i));c.setAttribute('cy',Y(p.elev));c.setAttribute('r',p.crossed?6:4.5);c.setAttribute('fill',p.crossed?'#1a6b3c':'#fffdf6');c.setAttribute('stroke',p.crossed?'#0f4424':'#1c231c');c.setAttribute('stroke-width','1.8');c.style.cursor='pointer';
-    var idx=PASSES.indexOf(p);profileCircles[idx]=c;c.addEventListener('click',function(){selectPass(idx,true);});
-    var ti=document.createElementNS(NS,'title');ti.textContent=p.name+' — '+fmt(p.elev)+' ft';c.appendChild(ti);svg.appendChild(c);
+    var cur=(i===currentCi);
+    html+='<circle data-ci="'+i+'" cx="'+X(i)+'" cy="'+Y(p.elev)+'" r="'+(cur?9:5)+'" fill="'+(cur?'#b4532a':(p.crossed?'#1a6b3c':'#fffdf6'))+'" stroke="'+(cur?'#fffdf6':'#1c231c')+'" stroke-width="'+(cur?2.2:1.6)+'" style="cursor:pointer"><title>'+p.name+' — '+fmt(p.elev)+' ft</title></circle>';
+  });
+  el.innerHTML=html+'</svg>';
+  var svg=el.querySelector('svg'), last=-1;
+  function seek(ev){
+    var r=svg.getBoundingClientRect(); if(!r.width) return;
+    var fx=(ev.clientX-r.left)/r.width;
+    var ci=Math.round(fx*(CREST.length-1));
+    ci=Math.max(0,Math.min(CREST.length-1,ci));
+    if(ci!==last){ last=ci; onSeek(ci); }
+  }
+  svg.addEventListener('pointerdown',function(ev){ last=-1; svg.setPointerCapture&&svg.setPointerCapture(ev.pointerId); seek(ev); });
+  svg.addEventListener('pointermove',function(ev){ if(ev.buttons&1) seek(ev); });
+}
+
+/* ——— State ——— */
+var curCi=-1;          // crest index shown in the Pass view
+var lastCi=-1;         // last pass opened (for the lit row)
+var savedLogY=null;    // log scroll position to restore
+var pendingMapIdx=-1;  // PASSES index to fly to when the Log next shows
+var activeFilter='all';
+
+/* ——— The Log ——— */
+var PILLS=[
+  {id:'all',label:function(){return 'All ('+PASSES.length+')';}},
+  {id:'crossed',label:function(){return '✓ Crossed ('+crossedCount()+')';}},
+  {id:'notyet',label:function(){return 'Not yet ('+(PASSES.length-crossedCount())+')';}},
+  {id:'open',label:function(){return 'Open now ('+PASSES.filter(function(p){return stOf(p).g==='open';}).length+')';}},
+  {id:'closed',label:function(){return 'Closed ('+PASSES.filter(function(p){return stOf(p).g==='closed';}).length+')';}}
+];
+function crossedCount(){return PASSES.filter(function(p){return p.crossed;}).length;}
+function buildPills(){
+  var box=document.getElementById('pills'); box.innerHTML='';
+  PILLS.forEach(function(pl){
+    var b=document.createElement('button'); b.type='button'; b.className='pill'+(activeFilter===pl.id?' on':'');
+    b.textContent=pl.label(); b.setAttribute('aria-pressed',activeFilter===pl.id?'true':'false');
+    b.addEventListener('click',function(){ activeFilter=pl.id; buildPills(); applyFilter(); });
+    box.appendChild(b);
+  });
+}
+function rowMatches(p){
+  if(activeFilter==='crossed') return p.crossed;
+  if(activeFilter==='notyet') return !p.crossed;
+  if(activeFilter==='open') return stOf(p).g==='open';
+  if(activeFilter==='closed') return stOf(p).g==='closed';
+  return true;
+}
+function applyFilter(){
+  document.querySelectorAll('.lrow').forEach(function(row){
+    var p=CREST[+row.getAttribute('data-ci')];
+    row.style.display=rowMatches(p)?'':'none';
+  });
+}
+function buildLog(){
+  var list=document.getElementById('passList'); list.innerHTML='';
+  CREST.forEach(function(p,ci){
+    var st=stOf(p), cam=camOf(p), pi=passIdxOf(p);
+    var row=document.createElement('div'); row.className='lrow'+(ci===lastCi?' lit':''); row.setAttribute('data-ci',ci);
+    var chk=document.createElement('button'); chk.type='button'; chk.className='check-btn';
+    chk.setAttribute('aria-pressed',p.crossed?'true':'false');
+    chk.setAttribute('aria-label','Mark '+p.name+' as '+(p.crossed?'not crossed':'crossed'));
+    chk.title=p.crossed?'Crossed — tap to undo':'Tap to mark as crossed';
+    chk.innerHTML='<span class="check '+(p.crossed?'done':'open')+'" aria-hidden="true">'+(p.crossed?'✓':'')+'</span>';
+    chk.addEventListener('click',function(ev){ ev.stopPropagation(); toggleCrossed(pi); });
+    row.appendChild(chk);
+    if(cam){
+      var im=document.createElement('img'); im.className='lthumb'; im.loading='lazy'; im.src=cam.img; im.alt='Live camera near '+p.name;
+      im.addEventListener('error',function(){ im.replaceWith(tileSpan(p)); });
+      row.appendChild(im);
+    } else row.appendChild(tileSpan(p));
+    var main=document.createElement('span'); main.className='lmain';
+    main.innerHTML='<span class="lname">'+(p.crossed?'✓ ':'○ ')+p.name+(cam?'<span class="cam-badge" title="Live camera in the pass view">📷</span>':'')+'</span><br><span class="lsub">'+fmt(p.elev)+' ft · '+p.road+'</span>';
+    row.appendChild(main);
+    var stat=document.createElement('span'); stat.className='lstat st-'+st.g;
+    stat.innerHTML='<span class="sdot"></span>'+st.label;
+    row.appendChild(stat);
+    row.addEventListener('click',function(){ goPass(pi); });
+    list.appendChild(row);
+  });
+  applyFilter();
+}
+function tileSpan(p){
+  var s=document.createElement('span'); s.className='ltile'; s.innerHTML=tileFor(p); return s;
+}
+function syncLogMeta(){
+  document.getElementById('logSub').textContent=crossedCount()+' of 29 crossed · crest order, north → south';
+  buildPills();
+}
+
+/* ——— The Pass view ——— */
+function renderPass(ci){
+  curCi=ci; lastCi=ci;
+  var p=CREST[ci], st=stOf(p), cam=camOf(p), pi=passIdxOf(p);
+  var img=document.getElementById('stageImg'), panel=document.getElementById('stagePanel'), cap=document.getElementById('stageCap');
+  if(cam){
+    panel.hidden=true; img.hidden=false;
+    img.onerror=function(){
+      img.hidden=true; panel.hidden=false; panel.innerHTML=profileSVG(p,880,550,true);
+      cap.innerHTML='📷 The camera for this pass is not answering right now — <a href="'+cam.page+'" target="_blank" rel="noopener">try its camera page ↗</a>. The crest profile stands in, with '+p.name+' marked in rust.';
+      img.onclick=null;
+    };
+    img.dataset.base=cam.img; img.src=camSrc(cam.img);
+    img.alt='Live camera: '+cam.label;
+    var cred=cam.credit||'Caltrans CCTV';
+    cap.innerHTML='<b>📷 Live camera</b> — '+cam.label+'. '+(cred==='Caltrans CCTV'?'Caltrans CCTV still':'Still from the '+cred+', live')+', refreshed here every couple of minutes; tap the picture to enlarge. <a href="'+cam.page+'" target="_blank" rel="noopener">Camera page ↗</a>'+(cam.links&&cam.links.length?'<br>More views: '+cam.links.map(function(l){return '<a href="'+l.u+'" target="_blank" rel="noopener">'+l.t+' ↗</a>';}).join(' · '):'');
+    img.onclick=function(){ openCamLb(cam); };
+  } else {
+    img.hidden=true; img.onclick=null; panel.hidden=false;
+    panel.innerHTML=profileSVG(p,880,550,true);
+    cap.textContent='No live camera near this pass — the crest profile stands in, with '+p.name+' marked in rust.';
+  }
+  document.getElementById('posPill').textContent=(ci+1)+' of 29';
+  document.getElementById('pName').textContent=p.name;
+  document.getElementById('pSub').textContent=fmt(p.elev)+' ft · '+p.road+' · crest position '+(ci+1)+' of 29';
+  var sc=document.getElementById('pStatusChip'); sc.className='chip st-'+st.g; sc.innerHTML='<span class="sdot"></span>'+st.label;
+  var cc=document.getElementById('pCrossChip'); cc.className='chip '+(p.crossed?'crossed':'notyet'); cc.textContent=p.crossed?'✓ Crossed':'○ Not yet crossed';
+  document.getElementById('pStatusNote').textContent=st.note||'';
+  document.getElementById('pFresh').textContent=FRESH_LINE;
+  document.getElementById('pCoords').textContent='Coordinates '+p.lat.toFixed(5)+'°, '+p.lon.toFixed(5)+'° · Ranked #'+(pi+1)+' of 29 by elevation';
+  var tg=document.getElementById('pToggle');
+  tg.textContent=p.crossed?'✓ Crossed — tap to undo':'✓ Mark '+p.name+' as crossed';
+  tg.onclick=function(){ toggleCrossed(pi); };
+  document.getElementById('pMapBtn').onclick=function(){ seeMap(pi); };
+  buildScrubber(document.getElementById('scrubPass'),ci,function(nci){ if(nci!==curCi) goPass(passIdxOf(CREST[nci])); });
+  buildFilm(ci);
+  // Prefetch the neighbors' stills
+  [ci-2,ci-1,ci+1,ci+2].forEach(function(n){ if(n>=0&&n<CREST.length){ var c2=camOf(CREST[n]); if(c2){ var pre=new Image(); pre.src=c2.img; } } });
+}
+function buildFilm(ci){
+  var film=document.getElementById('film'); film.innerHTML='';
+  CREST.forEach(function(p,i){
+    var cam=camOf(p);
+    var b=document.createElement('button'); b.type='button'; b.className='fitem'+(i===ci?' cur':'');
+    b.setAttribute('aria-label','Open '+p.name+', '+fmt(p.elev)+' feet');
+    if(cam){ var im=document.createElement('img'); im.loading='lazy'; im.src=cam.img; im.alt=''; b.appendChild(im); }
+    else { var t=document.createElement('span'); t.className='ftile'; t.innerHTML=tileFor(p); b.appendChild(t); }
+    var fn=document.createElement('span'); fn.className='fn';
+    fn.innerHTML=(i===ci?'<b>'+p.name+'</b>':'<b style="font-weight:500">'+p.name+'</b>')+'<br>'+fmt(p.elev);
+    b.appendChild(fn);
+    b.addEventListener('click',function(){ if(i!==curCi) goPass(passIdxOf(p)); });
+    film.appendChild(b);
+  });
+  var cur=film.children[ci];
+  if(cur){ film.scrollTo({left:cur.offsetLeft-film.clientWidth/2+cur.clientWidth/2,behavior:REDUCED?'auto':'smooth'}); }
+}
+function stepPass(d){
+  var n=Math.max(0,Math.min(CREST.length-1,curCi+d));
+  if(n!==curCi) goPass(passIdxOf(CREST[n]));
+}
+
+/* ——— Router ——— */
+function goPass(pi){ location.hash='#/pass/'+slugOf(PASSES[pi]); }
+function goLog(){ if(location.hash!=='#/log'){ location.hash='#/log'; } else { showLog(); } }
+function seeMap(pi){
+  pendingMapIdx=pi;
+  if(location.hash.indexOf('#/pass')===0){ location.hash='#/log'; } else { showLog(); }
+}
+function scrollToMap(){
+  var mc=document.getElementById('mapCard'); if(mc) mc.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
+  if(typeof map!=='undefined'&&map){ setTimeout(function(){ try{map.resize();}catch(e){} },350); }
+}
+function showLog(){
+  if(tourOpen) exitTour();
+  document.getElementById('view-pass').hidden=true;
+  document.getElementById('view-log').hidden=false;
+  document.querySelectorAll('.lrow').forEach(function(r){ r.classList.toggle('lit',+r.getAttribute('data-ci')===lastCi); });
+  if(typeof map!=='undefined'&&map){ setTimeout(function(){ try{map.resize();}catch(e){} },60); }
+  if(pendingMapIdx>=0){
+    var pi=pendingMapIdx; pendingMapIdx=-1;
+    setTimeout(function(){ flyToPass(pi); scrollToMap(); },90);
+  } else if(savedLogY!==null){
+    var y=savedLogY;
+    requestAnimationFrame(function(){ window.scrollTo(0,y); });
+  }
+}
+function showPass(ci){
+  var logVisible=!document.getElementById('view-log').hidden;
+  if(logVisible) savedLogY=window.scrollY;
+  document.getElementById('view-log').hidden=true;
+  document.getElementById('view-pass').hidden=false;
+  window.scrollTo(0,0);
+  renderPass(ci);
+}
+function route(){
+  var h=location.hash||'';
+  if(h.indexOf('#/pass/')===0){
+    var slug=h.slice(7);
+    for(var i=0;i<PASSES.length;i++){ if(slugOf(PASSES[i])===slug){ showPass(crestIdxOf(PASSES[i])); return; } }
+  }
+  showLog();
+}
+window.addEventListener('hashchange',route);
+
+/* ——— The Tour ——— */
+var tourOpen=false, tourCi=0, tourTimer=null, tourPlaying=false, tiltFlip=false;
+function enterTour(){
+  tourCi=(curCi>=0&&!document.getElementById('view-pass').hidden)?curCi:(lastCi>=0?lastCi:0);
+  tourOpen=true;
+  document.getElementById('tour').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTour(tourCi);
+  if(REDUCED){ tourPlaying=false; document.getElementById('tourPause').textContent='▶ Resume'; }
+  else { tourPlaying=true; document.getElementById('tourPause').textContent='❚❚ Pause'; tourTimer=setInterval(tourStep,4200); }
+}
+function setTour(ci){
+  tourCi=ci;
+  var p=CREST[ci], st=stOf(p), cam=camOf(p);
+  var img=document.getElementById('tourImg'), panel=document.getElementById('tourPanel');
+  if(cam){ panel.hidden=true; img.hidden=false; img.onerror=function(){ img.hidden=true; panel.hidden=false; panel.innerHTML=profileSVG(p,880,495,true); }; img.src=camSrc(cam.img); img.alt='Live camera: '+cam.label; img.dataset.base=cam.img; }
+  else { img.hidden=true; panel.hidden=false; panel.innerHTML=profileSVG(p,880,495,true); }
+  document.getElementById('tourName').textContent=p.name;
+  document.getElementById('tourSub').textContent=fmt(p.elev)+' ft · '+p.road+' · '+(ci+1)+' of 29';
+  var ts=document.getElementById('tourStat'); ts.className='lstat st-'+st.g;
+  ts.innerHTML='<span class="sdot"></span>'+st.label+' · '+(p.crossed?'✓ Crossed':'Not yet crossed');
+  var card=document.getElementById('tourCard');
+  if(!REDUCED){ tiltFlip=!tiltFlip; card.className='tour-card '+(tiltFlip?'tilt-a':'tilt-b'); }
+  buildScrubber(document.getElementById('scrubTour'),ci,function(nci){ setTour(nci); resetTourTimer(); });
+}
+function tourStep(){ setTour((tourCi+1)%CREST.length); }
+function resetTourTimer(){ if(tourPlaying){ clearInterval(tourTimer); tourTimer=setInterval(tourStep,4200); } }
+function toggleTourPause(){
+  tourPlaying=!tourPlaying;
+  document.getElementById('tourPause').textContent=tourPlaying?'❚❚ Pause':'▶ Resume';
+  if(tourPlaying){ tourTimer=setInterval(tourStep,4200); } else { clearInterval(tourTimer); }
+}
+function exitTour(){
+  tourOpen=false; tourPlaying=false; clearInterval(tourTimer);
+  document.getElementById('tour').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ——— Camera lightbox ——— */
+function openCamLb(c){
+  var lb=document.getElementById('cam-lightbox'); if(!lb||!c.img) return;
+  var img=document.getElementById('camLbImg');
+  img.dataset.base=c.img; img.src=camSrc(c.img); img.alt='Live camera: '+c.label;
+  document.getElementById('camLbCap').innerHTML=c.label+' — '+(c.credit||'Caltrans CCTV')+'. <a href="'+c.page+'" target="_blank" rel="noopener">Open the camera page ↗</a>';
+  lb.classList.add('open');
+}
+function closeCamLb(){ var lb=document.getElementById('cam-lightbox'); if(lb) lb.classList.remove('open'); }
+document.getElementById('camLbX').addEventListener('click',closeCamLb);
+document.getElementById('cam-lightbox').addEventListener('click',function(e){ if(e.target===this) closeCamLb(); });
+setInterval(function(){
+  var img=document.getElementById('stageImg');
+  if(img&&!img.hidden&&img.dataset.base) img.src=camSrc(img.dataset.base);
+  var ti=document.getElementById('tourImg');
+  if(tourOpen&&ti&&!ti.hidden&&ti.dataset.base) ti.src=camSrc(ti.dataset.base);
+  var lb=document.getElementById('cam-lightbox'), li=document.getElementById('camLbImg');
+  if(lb&&li&&lb.classList.contains('open')&&li.dataset.base) li.src=camSrc(li.dataset.base);
+},120000);
+
+/* ——— Stage arrows + swipe + keyboard ——— */
+document.getElementById('arrPrev').addEventListener('click',function(){ stepPass(-1); });
+document.getElementById('arrNext').addEventListener('click',function(){ stepPass(1); });
+(function(){
+  var stage=document.getElementById('stage'), x0=null;
+  stage.addEventListener('pointerdown',function(e){ if(e.target.closest('button')) return; x0=e.clientX; });
+  stage.addEventListener('pointerup',function(e){
+    if(x0===null||e.target.closest('button')) return;
+    var dx=e.clientX-x0; x0=null;
+    if(Math.abs(dx)>48) stepPass(dx<0?1:-1);
   });
 })();
+document.addEventListener('keydown',function(e){
+  var lb=document.getElementById('cam-lightbox');
+  if(lb&&lb.classList.contains('open')){ if(e.key==='Escape') closeCamLb(); return; }
+  if(tourOpen){
+    if(e.key==='Escape') exitTour();
+    else if(e.key==='ArrowRight'){ setTour((tourCi+1)%CREST.length); resetTourTimer(); }
+    else if(e.key==='ArrowLeft'){ setTour((tourCi-1+CREST.length)%CREST.length); resetTourTimer(); }
+    return;
+  }
+  if(!document.getElementById('view-pass').hidden){
+    if(e.key==='ArrowRight') stepPass(1);
+    else if(e.key==='ArrowLeft') stepPass(-1);
+    else if(e.key==='Escape') goLog();
+  }
+});
+
+/* ——— Crossed-state sync (called by the map code's refreshPassUI) ——— */
+function onCrossedChanged(){
+  buildLog(); syncLogMeta();
+  if(curCi>=0&&!document.getElementById('view-pass').hidden) renderPass(curCi);
+  buildScrubber(document.getElementById('scrubLog'),lastCi,function(nci){ goPass(passIdxOf(CREST[nci])); });
+}
 
 // ---- Map ----
 var mode='topo', rotating=false, rafId=null, map=null, markers=[], popup=null, selected=-1, mapLoaded=false;
@@ -420,7 +824,7 @@ function showPopup(i){
   if(!map) return; var p=PASSES[i];
   if(popup) popup.remove();
   popup=new maplibregl.Popup({offset:18,closeOnClick:true}).setLngLat([p.lon,p.lat])
-    .setHTML('<h3>'+p.name+'</h3><div class="pop-elev">'+fmt(p.elev)+' ft</div><div style="font-size:13px;margin-top:3px">'+p.road+'</div><span class="badge '+(p.crossed?'done':'open')+'">'+(p.crossed?'✓ Crossed':'Not yet crossed')+'</span><button type="button" class="pop-toggle'+(p.crossed?' is-done':'')+'" onclick="toggleCrossed('+i+')">'+(p.crossed?'Mark as not crossed':'✓ Mark as crossed')+'</button>')
+    .setHTML('<h3>'+p.name+'</h3><div class="pop-elev">'+fmt(p.elev)+' ft</div><div style="font-size:13px;margin-top:3px">'+p.road+'</div><span class="badge '+(p.crossed?'done':'open')+'">'+(p.crossed?'✓ Crossed':'Not yet crossed')+'</span><button type="button" class="pop-toggle'+(p.crossed?' is-done':'')+'" onclick="toggleCrossed('+i+')">'+(p.crossed?'Mark as not crossed':'✓ Mark as crossed')+'</button><button type="button" class="pop-toggle" style="background:#b4532a;border-color:#b4532a;margin-top:6px" onclick="goPass('+i+')">Open the pass \u2192</button>')
     .addTo(map);
 }
 function flyToPass(i){
@@ -437,15 +841,8 @@ function flyToPass(i){
   }
 }
 function selectPass(i,fly){
-  selected=i; var p=PASSES[i];
-  document.querySelectorAll('.row').forEach(function(r){r.classList.remove('active');});
-  var row=document.getElementById('row-'+i); if(row){row.classList.add('active'); if(window.innerWidth>900) row.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  selected=i;
   document.querySelectorAll('.pass-marker').forEach(function(m,mi){m.classList.toggle('sel',mi===i);});
-  document.getElementById('dElev').textContent=fmt(p.elev)+' ft • '+p.road;
-  document.getElementById('dName').textContent=p.name;
-  document.getElementById('dText').textContent=(p.crossed?'✓ Crossed — this one is in the logbook. ':'Not yet crossed — still on the attempt list. ')+'Crest position '+(CREST.indexOf(p)+1)+' of 29 from the north. Coordinates '+p.lat.toFixed(5)+'°, '+p.lon.toFixed(5)+'°. Ranked #'+(i+1)+' of 29 by elevation.';
-  updateDetailToggle();
-  renderCam(p);
   if(fly) flyToPass(i);
 }
 // ---- Mark as crossed ----
@@ -468,15 +865,12 @@ function toggleCrossed(i){
 }
 function refreshPassUI(i){
   var p=PASSES[i];
-  var chk=document.getElementById('check-'+i);
-  if(chk){ chk.setAttribute('aria-pressed',p.crossed?'true':'false'); chk.setAttribute('aria-label','Mark '+p.name+' as '+(p.crossed?'not crossed':'crossed')); chk.title=p.crossed?'Crossed — tap to undo':'Tap to mark as crossed'; chk.innerHTML='<span class="check '+(p.crossed?'done':'open')+'" aria-hidden="true">'+(p.crossed?'✓':'')+'</span>'; }
   var els=document.querySelectorAll('.pass-marker');
-  if(els[i]){ els[i].classList.toggle('done',p.crossed); els[i].classList.toggle('open',!p.crossed); els[i].textContent=p.crossed?'✓':''; }
-  var c=profileCircles[i];
-  if(c){ c.setAttribute('r',p.crossed?6:4.5); c.setAttribute('fill',p.crossed?'#1a6b3c':'#fffdf6'); c.setAttribute('stroke',p.crossed?'#0f4424':'#1c231c'); }
+  if(els[i]){ els[i].classList.toggle('done',p.crossed); els[i].classList.toggle('open',!p.crossed); els[i].textContent=p.crossed?'\u2713':''; }
+  onCrossedChanged();
 }
 function crossedPasses(){ return PASSES.filter(function(p){return p.crossed;}); }
-function updateStats(){
+function updateStatsBase(){
   var done=crossedPasses(); var n=done.length;
   document.getElementById('statCrossed').textContent=n+' of 29';
   var pct=(n/29*100);
@@ -531,9 +925,19 @@ function toggleRotate(forceOff){
   function step(){ if(!rotating||!map) return; map.setBearing((map.getBearing()+0.12)%360); rafId=requestAnimationFrame(step); }
   step();
 }
+
+function updateStats(){ updateStatsBase(); syncLogMeta(); }
+
+
+/* ——— Boot ——— */
+document.getElementById('freshLine').textContent=FRESH_LINE;
+buildLog();
+buildScrubber(document.getElementById('scrubLog'),-1,function(nci){ goPass(passIdxOf(CREST[nci])); });
 initMap();
 updateStats();
+route();
 </script>
 <script async src="https://visitor-counter.dave-5d7.workers.dev/beacon.js" data-site="sierra-crest-passes"></script>
+
 </body>
 </html>
