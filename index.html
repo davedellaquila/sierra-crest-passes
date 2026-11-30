@@ -333,7 +333,7 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
       </div>
     </div>
     <div class="scrub-block">
-      <div class="scrub-label">The crest — tap a dot to jump</div>
+      <div class="scrub-label">The crest — <b id="scrubNow" style="color:var(--rust)"></b> · tap a dot to jump</div>
       <div id="scrubPass"></div>
       <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
     </div>
@@ -477,9 +477,15 @@ function buildScrubber(el,currentCi,onSeek){
   var pts=CREST.map(function(p,i){return X(i).toFixed(1)+','+Y(p.elev).toFixed(1);}).join(' ');
   var html='<svg class="scrub" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Crest scrubber — choose a pass">';
   html+='<polyline points="'+pts+'" fill="none" stroke="#7d94a8" stroke-width="2" stroke-linejoin="round" opacity=".65"/>';
+  if(currentCi>=0){
+    // A guide line + halo so the current pass is unmissable at phone scale
+    // (Dave's report, Nov 30, 2026: the moving dot was too subtle to see).
+    html+='<line x1="'+X(currentCi)+'" y1="2" x2="'+X(currentCi)+'" y2="'+(H-2)+'" stroke="#b4532a" stroke-width="1.6" stroke-dasharray="4 3" opacity=".55"/>';
+    html+='<circle cx="'+X(currentCi)+'" cy="'+Y(CREST[currentCi].elev)+'" r="15" fill="none" stroke="#b4532a" stroke-width="2" opacity=".5"/>';
+  }
   CREST.forEach(function(p,i){
     var cur=(i===currentCi);
-    html+='<circle data-ci="'+i+'" cx="'+X(i)+'" cy="'+Y(p.elev)+'" r="'+(cur?9:5)+'" fill="'+(cur?'#b4532a':(p.crossed?'#1a6b3c':'#fffdf6'))+'" stroke="'+(cur?'#fffdf6':'#1c231c')+'" stroke-width="'+(cur?2.2:1.6)+'" style="cursor:pointer"><title>'+p.name+' — '+fmt(p.elev)+' ft</title></circle>';
+    html+='<circle data-ci="'+i+'" cx="'+X(i)+'" cy="'+Y(p.elev)+'" r="'+(cur?10.5:5)+'" fill="'+(cur?'#b4532a':(p.crossed?'#1a6b3c':'#fffdf6'))+'" stroke="'+(cur?'#fffdf6':'#1c231c')+'" stroke-width="'+(cur?2.4:1.6)+'" style="cursor:pointer"><title>'+p.name+' — '+fmt(p.elev)+' ft</title></circle>';
   });
   el.innerHTML=html+'</svg>';
   var svg=el.querySelector('svg'), last=-1;
@@ -591,6 +597,7 @@ function renderPass(ci){
     cap.textContent='No live camera near this pass — the crest profile stands in, with '+p.name+' marked in rust.';
   }
   document.getElementById('posPill').textContent=(ci+1)+' of 29';
+  var sn=document.getElementById('scrubNow'); if(sn) sn.textContent=p.name+' · '+(ci+1)+' of 29';
   document.getElementById('pName').textContent=p.name;
   document.getElementById('pSub').textContent=fmt(p.elev)+' ft · '+p.road+' · crest position '+(ci+1)+' of 29';
   var sc=document.getElementById('pStatusChip'); sc.className='chip st-'+st.g; sc.innerHTML='<span class="sdot"></span>'+st.label;
@@ -644,6 +651,7 @@ function showLog(){
   if(tourOpen) exitTour();
   document.getElementById('view-pass').hidden=true;
   document.getElementById('view-log').hidden=false;
+  buildScrubber(document.getElementById('scrubLog'),lastCi,function(nci){ goPass(passIdxOf(CREST[nci])); });
   document.querySelectorAll('.lrow').forEach(function(r){ r.classList.toggle('lit',+r.getAttribute('data-ci')===lastCi); });
   if(typeof map!=='undefined'&&map){ setTimeout(function(){ try{map.resize();}catch(e){} },60); }
   if(pendingMapIdx>=0){
