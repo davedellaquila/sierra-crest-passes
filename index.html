@@ -148,6 +148,9 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 28px;color:var(--ink2);font
 .scrub-block{margin:10px 0 4px}
 .scrub-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
 .scrub-ends{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink2);padding:0 2px}
+  .minimap-block{margin:18px 0 4px}
+  .minimap{height:250px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#dfe7da}
+  @media(min-width:760px){.minimap{height:300px}}
 svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
 .pill{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:40px}
@@ -337,6 +340,11 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
       <div id="scrubPass"></div>
       <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
     </div>
+    <div class="minimap-block">
+      <div class="scrub-label">Where it is — <b id="miniMapName" style="color:var(--rust)"></b></div>
+      <div id="miniMap" class="minimap" aria-label="Map showing the selected pass"></div>
+      <div class="scrub-ends"><span>Tap a dot to jump</span><span>Full map in the Log ↓</span></div>
+    </div>
     <div class="film" id="film" aria-label="Neighboring passes"></div>
   </div>
 </div>
@@ -500,6 +508,79 @@ function buildScrubber(el,currentCi,onSeek){
   svg.addEventListener('pointermove',function(ev){ if(ev.buttons&1) seek(ev); });
 }
 
+/* ——— The mini-map (Pass view, under the scrubber) ———
+   Dave's revision, Nov 30, 2026: the map belongs up by the scrubber, not at
+   the bottom of the page. Same base style as the Log's big map; all 29
+   passes as dots, the selected one a big rust dot, recentered on every
+   render. The full map experience stays in the Log untouched. */
+var miniMap=null, miniReady=false, miniFailed=false;
+function miniStyle(){
+  // Leaner than the big map's baseStyle(): topo tiles + the crest line only,
+  // no DEM hillshade — an at-a-glance panel should load fast.
+  return {version:8,
+    sources:{
+      topo:{type:'raster',tiles:['https://a.tile.opentopomap.org/{z}/{x}/{y}.png','https://b.tile.opentopomap.org/{z}/{x}/{y}.png','https://c.tile.opentopomap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors, SRTM — OpenTopoMap (CC-BY-SA)'},
+      crest:{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:crestCoords}}}
+    },
+    layers:[
+      {id:'base-topo',type:'raster',source:'topo'},
+      {id:'crest-casing',type:'line',source:'crest',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-width':5,'line-opacity':0.75}},
+      {id:'crest-line',type:'line',source:'crest',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#b4532a','line-width':2.6,'line-dasharray':[2,0.1]}}
+    ]};
+}
+function passGeoJSON(){
+  return {type:'FeatureCollection',features:CREST.map(function(p){return {type:'Feature',properties:{name:p.name},geometry:{type:'Point',coordinates:[p.lon,p.lat]}};})};
+}
+function initMiniMap(){
+  if(miniMap||miniFailed) return;
+  var block=document.getElementById('miniMap'); if(!block) { miniFailed=true; return; }
+  if(typeof maplibregl==='undefined'){ miniFailed=true; block.parentElement.style.display='none'; return; }
+  try{
+    var start=CREST[curCi>=0?curCi:0];
+    miniMap=new maplibregl.Map({container:'miniMap',style:miniStyle(),center:[start.lon,start.lat],zoom:8.5,attributionControl:{compact:true}});
+    miniMap.scrollZoom.disable();
+    miniMap.on('load',setupMiniLayers);
+    setTimeout(setupMiniLayers,1500);
+    miniMap.on('error',function(){ /* a tile or style hiccup must never break the Pass view */ });
+  }catch(e){ miniFailed=true; block.parentElement.style.display='none'; }
+}
+function setupMiniLayers(){
+  // Adds the pass dots + current-pass highlight once the style is usable.
+  // Called from the map's load event, a one-shot timer, and every
+  // updateMiniMap — the load event alone proved unreliable when tile
+  // requests error out (decode failures kept it from firing in testing),
+  // and a flaky tile CDN must never delay the dots in the real world either.
+  if(miniReady||!miniMap) return;
+  try{
+    if(!miniMap.isStyleLoaded()) return;
+    if(!miniMap.getSource('passes')){
+      miniMap.addSource('passes',{type:'geojson',data:passGeoJSON()});
+      miniMap.addLayer({id:'pass-dots',type:'circle',source:'passes',paint:{'circle-radius':5,'circle-color':'#fffdf6','circle-stroke-color':'#1c231c','circle-stroke-width':1.6}});
+      miniMap.addLayer({id:'pass-cur',type:'circle',source:'passes',filter:['==',['get','name'],''],paint:{'circle-radius':10,'circle-color':'#b4532a','circle-stroke-color':'#fffdf6','circle-stroke-width':2.4}});
+      miniMap.on('click','pass-dots',function(e){
+        if(!e.features||!e.features.length) return;
+        var nm=e.features[0].properties.name;
+        for(var i=0;i<CREST.length;i++){ if(CREST[i].name===nm){ if(i!==curCi) goPass(passIdxOf(CREST[i])); break; } }
+      });
+      miniMap.on('mouseenter','pass-dots',function(){ miniMap.getCanvas().style.cursor='pointer'; });
+      miniMap.on('mouseleave','pass-dots',function(){ miniMap.getCanvas().style.cursor=''; });
+    }
+    miniReady=true;
+    if(curCi>=0) updateMiniMap(curCi);
+  }catch(e){}
+}
+function updateMiniMap(ci){
+  var p=CREST[ci]; if(!p) return;
+  var nm=document.getElementById('miniMapName'); if(nm) nm.textContent=p.name;
+  if(!miniMap) return;
+  try{ miniMap.resize(); }catch(e){}
+  if(!miniReady){ setupMiniLayers(); if(!miniReady) return; }
+  try{
+    miniMap.setFilter('pass-cur',['==',['get','name'],p.name]);
+    miniMap.jumpTo({center:[p.lon,p.lat]});
+  }catch(e){}
+}
+
 /* ——— State ——— */
 var curCi=-1;          // crest index shown in the Pass view
 var lastCi=-1;         // last pass opened (for the lit row)
@@ -610,6 +691,8 @@ function renderPass(ci){
   tg.onclick=function(){ toggleCrossed(pi); };
   document.getElementById('pMapBtn').onclick=function(){ seeMap(pi); };
   buildScrubber(document.getElementById('scrubPass'),ci,function(nci){ if(nci!==curCi) goPass(passIdxOf(CREST[nci])); });
+  initMiniMap();
+  updateMiniMap(ci);
   buildFilm(ci);
   // Prefetch the neighbors' stills
   [ci-2,ci-1,ci+1,ci+2].forEach(function(n){ if(n>=0&&n<CREST.length){ var c2=camOf(CREST[n]); if(c2){ var pre=new Image(); pre.src=c2.img; } } });
