@@ -177,8 +177,16 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
 @media (prefers-color-scheme: dark){ .st-chain{color:#e0aa4e} .st-check{color:#9db4c6} .st-closed{color:#e07a5f} }
 /* Pass view */
 .pass-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
-.pass-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}
-@media(max-width:900px){.pass-grid{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.scrub-sticky{position:sticky;top:0;z-index:50;background:var(--paper);padding:10px 0 8px;border-bottom:1px solid var(--line);margin:2px 0 16px}
+.trio{display:flex;flex-direction:column;gap:18px}
+.trio .minimap-block{order:-1;margin:0}
+@media(min-width:901px){
+  .trio{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:stretch}
+  .trio .minimap-block{order:0;display:flex;flex-direction:column}
+  .trio .minimap{flex:1;height:auto;min-height:300px}
+}
+.facts{margin-top:20px;max-width:78ch}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#0c0f0c;border:1px solid var(--map-border)}
 .stage img.stage-photo{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
 .stage .stage-panelbox{aspect-ratio:16/10;background:var(--paper2);display:flex;align-items:center;justify-content:center}
@@ -310,8 +318,13 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
       <button class="btn" onclick="goLog()">← Back to the log</button>
       <button class="btn" onclick="enterTour()">▶ Tour the crest</button>
     </div>
-    <div class="pass-grid">
-      <div>
+    <div class="scrub-block scrub-sticky">
+      <div class="scrub-label">The crest — <b id="scrubNow" style="color:var(--rust)"></b> · tap a dot to jump</div>
+      <div id="scrubPass"></div>
+      <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
+    </div>
+    <div class="trio">
+      <div class="trio-stage">
         <div class="stage" id="stage">
           <img class="stage-photo" id="stageImg" alt="" hidden>
           <div class="stage-panelbox" id="stagePanel" hidden></div>
@@ -321,7 +334,13 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
         </div>
         <p class="stage-cap" id="stageCap"></p>
       </div>
-      <div class="facts">
+      <div class="minimap-block">
+        <div class="scrub-label">Where it is — <b id="miniMapName" style="color:var(--rust)"></b></div>
+        <div id="miniMap" class="minimap" aria-label="Map showing the selected pass"></div>
+        <div class="scrub-ends"><span>Tap a dot to jump</span><span>Full map in the Log ↓</span></div>
+      </div>
+    </div>
+    <div class="facts">
         <p class="kicker">Sierra Crest Passes — The Crossing Log</p>
         <h2 id="pName">—</h2>
         <p class="p-sub" id="pSub">—</p>
@@ -334,16 +353,6 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
           <button class="btn" id="pMapBtn">See it on the map →</button>
         </div>
       </div>
-    </div>
-    <div class="scrub-block">
-      <div class="scrub-label">The crest — <b id="scrubNow" style="color:var(--rust)"></b> · tap a dot to jump</div>
-      <div id="scrubPass"></div>
-      <div class="scrub-ends"><span>N — north</span><span>south — S</span></div>
-    </div>
-    <div class="minimap-block">
-      <div class="scrub-label">Where it is — <b id="miniMapName" style="color:var(--rust)"></b></div>
-      <div id="miniMap" class="minimap" aria-label="Map showing the selected pass"></div>
-      <div class="scrub-ends"><span>Tap a dot to jump</span><span>Full map in the Log ↓</span></div>
     </div>
     <div class="film" id="film" aria-label="Neighboring passes"></div>
   </div>
@@ -569,6 +578,7 @@ function setupMiniLayers(){
     if(curCi>=0) updateMiniMap(curCi);
   }catch(e){}
 }
+window.addEventListener('resize',function(){ if(miniMap){ try{ miniMap.resize(); }catch(e){} } });
 function updateMiniMap(ci){
   var p=CREST[ci]; if(!p) return;
   var nm=document.getElementById('miniMapName'); if(nm) nm.textContent=p.name;
@@ -749,11 +759,13 @@ function showPass(ci){
   var logVisible=!document.getElementById('view-log').hidden;
   if(logVisible){
     // Entering the Pass view from the Log: save the log's scroll spot and
-    // start the pass at the top — a genuine view change.
+    // frame the pass from its own top — scrubber, map and image together
+    // in the first screenful (Dave's layout revision, Nov 30, 2026).
     savedLogY=window.scrollY;
     document.getElementById('view-log').hidden=true;
-    document.getElementById('view-pass').hidden=false;
-    window.scrollTo(0,0);
+    var vp=document.getElementById('view-pass');
+    vp.hidden=false;
+    window.scrollTo(0,vp.getBoundingClientRect().top+window.scrollY);
   }
   // Pass -> pass (arrows, swipe, filmstrip, scrubber): swap the content in
   // place and leave the reader's scroll position exactly where it was
