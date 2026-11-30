@@ -656,10 +656,18 @@ function showLog(){
 }
 function showPass(ci){
   var logVisible=!document.getElementById('view-log').hidden;
-  if(logVisible) savedLogY=window.scrollY;
-  document.getElementById('view-log').hidden=true;
-  document.getElementById('view-pass').hidden=false;
-  window.scrollTo(0,0);
+  if(logVisible){
+    // Entering the Pass view from the Log: save the log's scroll spot and
+    // start the pass at the top — a genuine view change.
+    savedLogY=window.scrollY;
+    document.getElementById('view-log').hidden=true;
+    document.getElementById('view-pass').hidden=false;
+    window.scrollTo(0,0);
+  }
+  // Pass -> pass (arrows, swipe, filmstrip, scrubber): swap the content in
+  // place and leave the reader's scroll position exactly where it was
+  // (Dave's bug report, Nov 30, 2026 — the old code scrolled to top on
+  // every navigation).
   renderPass(ci);
 }
 function route(){
