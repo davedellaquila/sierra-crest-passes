@@ -446,6 +446,10 @@ var PASSES=[
 var STATUS={"Morgan Summit": {"g": "open", "label": "Open", "note": "no restrictions at the pass; one-way controlled traffic on SR-36’s coast stretch near US 101 (slide removal)"}, "Fredonyer Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-36"}, "Beckwourth Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-70"}, "Yuba Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-49"}, "Little Truckee Summit": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-89 north of Truckee"}, "Donner Summit": {"g": "chain", "label": "Chain controls", "note": "trucks are screened at Applegate (eastbound) and at Mogul, west of Reno (westbound), and must have maximum chains in their possession to proceed; no passenger-car chain requirement posted (Caltrans, 7:19 AM today)"}, "Donner Pass": {"g": "closed", "label": "Closed", "note": "gate shut at Donner Lake (CHP report, Wed Nov 18)"}, "Mount Rose Summit": {"g": "check", "label": "Check before you go", "note": "NDOT lists no current condition report for SR-431 this morning (segments last updated Nov 3–21); no chain control or closure posted"}, "Brockway Summit": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-267"}, "Spooner Summit": {"g": "check", "label": "Check before you go", "note": "no fresh NDOT read for the Nevada side this morning; Caltrans lists no restrictions on US-50"}, "Daggett Pass": {"g": "check", "label": "Check before you go", "note": "NDOT lists no current condition report for SR-207 this morning (last updated Nov 20); no chain control or closure posted"}, "Echo Summit": {"g": "open", "label": "Open", "note": "no restrictions reported on US-50"}, "Luther Pass": {"g": "open", "label": "Open", "note": "no restrictions reported on SR-89"}, "Carson Pass": {"g": "chain", "label": "Chain controls", "note": "R2 on SR-88 from 3.5 mi east of Silver Lake to 5 mi west of Picketts Jct: chains required on all vehicles except 4-wheel-drive with snow tires on all 4 wheels (Caltrans, 6:01 AM today; CHP CAD carries the same control, Martin Meadow to Red Lake Creek)"}, "Monitor Pass": {"g": "closed", "label": "Closed", "note": "for the winter, US 395 to SR-4 (Caltrans)"}, "Ebbetts Pass": {"g": "closed", "label": "Closed", "note": "for the winter, Mt. Reba turnoff to SR-89 (Caltrans)"}, "Pacific Grade Summit": {"g": "closed", "label": "Closed", "note": "for the winter, same SR-4 closure"}, "Devil's Gate Pass": {"g": "closed", "label": "Closed", "note": "for the winter, east of Strawberry toward US 395 (Caltrans)"}, "Sonora Pass": {"g": "closed", "label": "Closed", "note": "for the winter, same SR-108 closure; chain control on the open lower stretch, 5 mi west of Long Barn to 6 mi east of Strawberry"}, "Conway Summit": {"g": "open", "label": "Open", "note": "high wind prohibition in effect from Lee Vining to Bridgeport: campers, trailers, and permit loads may not travel it; regular cars unaffected (Caltrans, 7:19 AM today)"}, "Tioga Pass": {"g": "closed", "label": "Closed", "note": "closed for the season (Yosemite / Caltrans)"}, "Minaret Summit": {"g": "closed", "label": "Closed", "note": "SR-203 is closed from the Mammoth Mountain Inn to the Mono/Madera county line for the winter (Caltrans, read Mon Nov 30, 12:29 PM); chains or snow tires are required on the open lower stretch to Mammoth Mountain Main Lodge."}, "Deadman Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on US-395 at the pass (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Sherwin Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on US-395 at the pass (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Greenhorn Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on SR-155 (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Walker Pass": {"g": "open", "label": "Open", "note": "No restrictions reported on SR-178 (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Tehachapi Summit": {"g": "open", "label": "Open", "note": "No restrictions reported on SR-58 (Caltrans, read Mon Nov 30, 12:29 PM)."}, "Kaiser Pass": {"g": "closed", "label": "Closed", "note": "Kaiser Pass Road is gated past its first 5.6 miles for the season — the upper road closed Nov 15 (Sierra National Forest); the pass is unreachable by car until Memorial Day weekend."}, "Sherman Pass": {"g": "closed", "label": "Closed", "note": "Sherman Pass Road (Forest Route 22S05) is closed to passenger vehicles for the winter (Sequoia National Forest) — it reopens late May or early June, snow permitting."}};
 var STATUS_READ="Mon Nov 30, 2026";
 </script>
+<div id="passTip" role="tooltip"></div>
+<style id="pass-tip-style">
+#passTip{position:fixed;z-index:1200;display:none;pointer-events:none;background:#1c231c;color:#fffdf6;font:600 12.5px 'IBM Plex Mono',monospace;letter-spacing:.02em;padding:5px 10px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap}
+</style>
 <script>
 /* ——— Redesign app (Jonny's proposal, approved Nov 30, 2026) ——— */
 function fmt(n){return n.toLocaleString('en-US');}
@@ -485,6 +489,25 @@ function profileSVG(p,w,h,big){
 }
 function tileFor(p){ return profileSVG(p,128,96,false); }
 
+/* ——— Instant hover tooltip for the pass dots (Dave, Mon Nov 30, 2026) ———
+   The dots relied on the browser's native title tooltip, which waits about a
+   second before appearing. This one is the page's own: it shows the moment
+   the pointer reaches a dot and follows it. One element, three callers —
+   the crest scrubber circles, the mini-map dots, and (through the
+   window.passTip* globals) the big map's markers in the map code. */
+var passTipEl=null;
+function passTipShow(text,x,y){
+  if(!passTipEl){ passTipEl=document.getElementById('passTip'); if(!passTipEl) return; }
+  passTipEl.textContent=text;
+  passTipEl.style.display='block';
+  var w=passTipEl.offsetWidth,h=passTipEl.offsetHeight;
+  var lx=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2));
+  var ty=y-h-14; if(ty<8) ty=y+18;
+  passTipEl.style.left=lx+'px'; passTipEl.style.top=ty+'px';
+}
+function passTipHide(){ if(passTipEl) passTipEl.style.display='none'; }
+window.passTipShow=passTipShow; window.passTipHide=passTipHide;
+
 /* ——— The scrubber (one SVG, generated from the same data as the list) ——— */
 function buildScrubber(el,currentCi,onSeek){
   if(!el) return;
@@ -502,7 +525,7 @@ function buildScrubber(el,currentCi,onSeek){
   }
   CREST.forEach(function(p,i){
     var cur=(i===currentCi);
-    html+='<circle data-ci="'+i+'" cx="'+X(i)+'" cy="'+Y(p.elev)+'" r="'+(cur?10.5:5)+'" fill="'+(cur?'#b4532a':(p.crossed?'#1a6b3c':'#fffdf6'))+'" stroke="'+(cur?'#fffdf6':'#1c231c')+'" stroke-width="'+(cur?2.4:1.6)+'" style="cursor:pointer"><title>'+p.name+' — '+fmt(p.elev)+' ft</title></circle>';
+    html+='<circle data-ci="'+i+'" cx="'+X(i)+'" cy="'+Y(p.elev)+'" r="'+(cur?10.5:5)+'" fill="'+(cur?'#b4532a':(p.crossed?'#1a6b3c':'#fffdf6'))+'" stroke="'+(cur?'#fffdf6':'#1c231c')+'" stroke-width="'+(cur?2.4:1.6)+'" style="cursor:pointer"/>';
   });
   el.innerHTML=html+'</svg>';
   var svg=el.querySelector('svg'), last=-1;
@@ -513,8 +536,14 @@ function buildScrubber(el,currentCi,onSeek){
     ci=Math.max(0,Math.min(CREST.length-1,ci));
     if(ci!==last){ last=ci; onSeek(ci); }
   }
-  svg.addEventListener('pointerdown',function(ev){ last=-1; svg.setPointerCapture&&svg.setPointerCapture(ev.pointerId); seek(ev); });
+  svg.addEventListener('pointerdown',function(ev){ passTipHide(); last=-1; svg.setPointerCapture&&svg.setPointerCapture(ev.pointerId); seek(ev); });
   svg.addEventListener('pointermove',function(ev){ if(ev.buttons&1) seek(ev); });
+  svg.querySelectorAll('circle[data-ci]').forEach(function(c){
+    var p=CREST[+c.getAttribute('data-ci')], label=p.name+' — '+fmt(p.elev)+' ft';
+    c.addEventListener('mouseenter',function(ev){ passTipShow(label,ev.clientX,ev.clientY); });
+    c.addEventListener('mousemove',function(ev){ if(ev.buttons&1){ passTipHide(); return; } passTipShow(label,ev.clientX,ev.clientY); });
+    c.addEventListener('mouseleave',passTipHide);
+  });
 }
 
 /* ——— The mini-map (Pass view, under the scrubber) ———
@@ -538,7 +567,7 @@ function miniStyle(){
     ]};
 }
 function passGeoJSON(){
-  return {type:'FeatureCollection',features:CREST.map(function(p){return {type:'Feature',properties:{name:p.name},geometry:{type:'Point',coordinates:[p.lon,p.lat]}};})};
+  return {type:'FeatureCollection',features:CREST.map(function(p){return {type:'Feature',properties:{name:p.name,elev:p.elev},geometry:{type:'Point',coordinates:[p.lon,p.lat]}};})};
 }
 function initMiniMap(){
   if(miniMap||miniFailed) return;
@@ -571,8 +600,12 @@ function setupMiniLayers(){
         var nm=e.features[0].properties.name;
         for(var i=0;i<CREST.length;i++){ if(CREST[i].name===nm){ if(i!==curCi) goPass(passIdxOf(CREST[i])); break; } }
       });
-      miniMap.on('mouseenter','pass-dots',function(){ miniMap.getCanvas().style.cursor='pointer'; });
-      miniMap.on('mouseleave','pass-dots',function(){ miniMap.getCanvas().style.cursor=''; });
+      miniMap.on('mousemove','pass-dots',function(e){
+        miniMap.getCanvas().style.cursor='pointer';
+        if(e.features&&e.features.length){ var pr=e.features[0].properties, r=miniMap.getCanvas().getBoundingClientRect();
+          passTipShow(pr.name+' — '+fmt(pr.elev)+' ft', r.left+e.point.x, r.top+e.point.y); }
+      });
+      miniMap.on('mouseleave','pass-dots',function(){ miniMap.getCanvas().style.cursor=''; passTipHide(); });
     }
     miniReady=true;
     if(curCi>=0) updateMiniMap(curCi);
@@ -924,7 +957,7 @@ function initMap(){
     mapLoaded=true;
     if(mode!=='topo') applyMode(); // a view button tapped before the map finished loading still lands
     PASSES.forEach(function(p,i){
-      var el=document.createElement('div');el.className='pass-marker '+(p.crossed?'done':'open');el.textContent=p.crossed?'✓':'';el.title=p.name+' — '+fmt(p.elev)+' ft';el.setAttribute('role','button');el.setAttribute('aria-label',p.name);
+      var el=document.createElement('div');el.className='pass-marker '+(p.crossed?'done':'open');el.textContent=p.crossed?'✓':'';el.addEventListener('mouseenter',function(ev){ if(window.passTipShow) window.passTipShow(p.name+' — '+fmt(p.elev)+' ft',ev.clientX,ev.clientY); });el.addEventListener('mousemove',function(ev){ if(window.passTipShow) window.passTipShow(p.name+' — '+fmt(p.elev)+' ft',ev.clientX,ev.clientY); });el.addEventListener('mouseleave',function(){ if(window.passTipHide) window.passTipHide(); });el.setAttribute('role','button');el.setAttribute('aria-label',p.name);
       el.addEventListener('click',function(ev){ev.stopPropagation();selectPass(i,false);showPopup(i);});
       var mk=new maplibregl.Marker({element:el}).setLngLat([p.lon,p.lat]).addTo(map);markers.push(mk);
     });
