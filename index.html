@@ -237,6 +237,9 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
 .tour-cap{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:12px}
 .tour-cap h3{font-family:"Newsreader",serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin:0;line-height:1}
 .tour-cap p{margin:0;color:var(--ink2);font-size:15px}
+.tour-mapwrap{margin-top:12px}
+#tourMap{height:210px;border-radius:14px;border:1px solid var(--map-border);overflow:hidden;background:#0c0f0c}
+@media (max-height:700px){#tourMap{height:150px}}
 .tour-scrub{max-width:1100px;margin:0 auto;width:100%}
 @media (prefers-reduced-motion: reduce){ .tour-card{transition:none} .film{scroll-behavior:auto} }
 #cam-lightbox img.camfill{height:auto;max-height:78vh;max-width:94vw}
@@ -380,6 +383,7 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
     <div class="tour-card" id="tourCard">
       <img class="tour-photo" id="tourImg" alt="">
       <div class="stage-panelbox" id="tourPanel" hidden></div>
+      <div class="tour-mapwrap" id="tourMapWrap"><div id="tourMap"></div></div>
       <div class="tour-cap"><h3 id="tourName">—</h3><p id="tourSub"></p><p id="tourStat"></p></div>
     </div>
   </div>
@@ -633,6 +637,47 @@ function updateMiniMap(ci){
   }catch(e){}
 }
 
+
+/* ——— The Tour map (Dave, Dec 8, 2026): under the tour photo, the pass's
+   place on the crest — same lean topo style and dots as the Pass view's
+   mini-map, the touring pass lit rust, recentered at every stop. ——— */
+var tourMap=null, tourMapReady=false, tourMapFailed=false;
+function initTourMap(){
+  if(tourMap||tourMapFailed) return;
+  var block=document.getElementById('tourMap'); if(!block){ tourMapFailed=true; return; }
+  if(typeof maplibregl==='undefined'){ tourMapFailed=true; var w=document.getElementById('tourMapWrap'); if(w) w.style.display='none'; return; }
+  try{
+    var start=CREST[tourCi]||CREST[0];
+    tourMap=new maplibregl.Map({container:'tourMap',style:miniStyle(),center:[start.lon,start.lat],zoom:8.5,attributionControl:{compact:true}});
+    tourMap.scrollZoom.disable();
+    tourMap.on('load',setupTourLayers);
+    setTimeout(setupTourLayers,1500);
+    tourMap.on('error',function(){ /* a tile hiccup must never break the Tour */ });
+  }catch(e){ tourMapFailed=true; var w2=document.getElementById('tourMapWrap'); if(w2) w2.style.display='none'; }
+}
+function setupTourLayers(){
+  if(tourMapReady||!tourMap) return;
+  try{
+    if(!tourMap.isStyleLoaded()) return;
+    if(!tourMap.getSource('passes')){
+      tourMap.addSource('passes',{type:'geojson',data:passGeoJSON()});
+      tourMap.addLayer({id:'pass-dots',type:'circle',source:'passes',paint:{'circle-radius':5,'circle-color':'#fffdf6','circle-stroke-color':'#1c231c','circle-stroke-width':1.6}});
+      tourMap.addLayer({id:'pass-cur',type:'circle',source:'passes',filter:['==',['get','name'],''],paint:{'circle-radius':10,'circle-color':'#b4532a','circle-stroke-color':'#fffdf6','circle-stroke-width':2.4}});
+    }
+    tourMapReady=true;
+    updateTourMap(tourCi);
+  }catch(e){}
+}
+function updateTourMap(ci){
+  var p=CREST[ci]; if(!p||!tourMap) return;
+  try{ tourMap.resize(); }catch(e){}
+  if(!tourMapReady){ setupTourLayers(); if(!tourMapReady) return; }
+  try{
+    tourMap.setFilter('pass-cur',['==',['get','name'],p.name]);
+    tourMap.jumpTo({center:[p.lon,p.lat]});
+  }catch(e){}
+}
+
 /* ——— State ——— */
 var curCi=-1;          // crest index shown in the Pass view
 var lastCi=-1;         // last pass opened (for the lit row)
@@ -849,6 +894,7 @@ function setTour(ci){
   var card=document.getElementById('tourCard');
   if(!REDUCED){ tiltFlip=!tiltFlip; card.className='tour-card '+(tiltFlip?'tilt-a':'tilt-b'); }
   buildScrubber(document.getElementById('scrubTour'),ci,function(nci){ setTour(nci); resetTourTimer(); });
+  initTourMap(); updateTourMap(ci);
 }
 function tourStep(){ setTour((tourCi+1)%CREST.length); }
 function resetTourTimer(){ if(tourPlaying){ clearInterval(tourTimer); tourTimer=setInterval(tourStep,4200); } }
