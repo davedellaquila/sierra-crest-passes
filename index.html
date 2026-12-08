@@ -238,7 +238,7 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
 .tour-cap h3{font-family:"Newsreader",serif;font-weight:900;font-size:clamp(26px,4vw,38px);margin:0;line-height:1}
 .tour-cap p{margin:0;color:var(--ink2);font-size:15px}
 .tour-mapwrap{margin-top:12px}
-#tourMap{height:210px;border-radius:14px;border:1px solid var(--map-border);overflow:hidden;background:#0c0f0c}
+#tourMap{height:210px;border-radius:14px;border:1px solid var(--map-border);overflow:hidden;background:var(--paper2)}
 @media (max-height:700px){#tourMap{height:150px}}
 .tour-scrub{max-width:1100px;margin:0 auto;width:100%}
 @media (prefers-reduced-motion: reduce){ .tour-card{transition:none} .film{scroll-behavior:auto} }
@@ -375,7 +375,9 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
   <div class="tour-top">
     <span class="scrub-label">▶ Touring the crest — north to south</span>
     <span style="display:flex;gap:8px">
+      <button class="btn" onclick="tourStepBy(-1)" aria-label="Previous pass">◀ Prev</button>
       <button class="btn" id="tourPause" onclick="toggleTourPause()">❚❚ Pause</button>
+      <button class="btn" onclick="tourStepBy(1)" aria-label="Next pass">Next ▶</button>
       <button class="btn" onclick="exitTour()">✕ Exit tour</button>
     </span>
   </div>
@@ -645,10 +647,10 @@ var tourMap=null, tourMapReady=false, tourMapFailed=false;
 function initTourMap(){
   if(tourMap||tourMapFailed) return;
   var block=document.getElementById('tourMap'); if(!block){ tourMapFailed=true; return; }
-  if(typeof maplibregl==='undefined'){ tourMapFailed=true; var w=document.getElementById('tourMapWrap'); if(w) w.style.display='none'; return; }
+  if(typeof maplibregl==='undefined'){ return; } /* library may still be loading on a cold first open — setTour retries at every stop; only a genuine init error (catch below) hides the wrap */
   try{
     var start=CREST[tourCi]||CREST[0];
-    tourMap=new maplibregl.Map({container:'tourMap',style:miniStyle(),center:[start.lon,start.lat],zoom:8.5,attributionControl:{compact:true}});
+    tourMap=new maplibregl.Map({container:'tourMap',style:miniStyle(),center:[start.lon,start.lat],zoom:7.5,attributionControl:{compact:true}});
     tourMap.scrollZoom.disable();
     tourMap.on('load',setupTourLayers);
     setTimeout(setupTourLayers,1500);
@@ -897,6 +899,7 @@ function setTour(ci){
   initTourMap(); updateTourMap(ci);
 }
 function tourStep(){ setTour((tourCi+1)%CREST.length); }
+function tourStepBy(d){ setTour((tourCi+d+CREST.length)%CREST.length); resetTourTimer(); }
 function resetTourTimer(){ if(tourPlaying){ clearInterval(tourTimer); tourTimer=setInterval(tourStep,4200); } }
 function toggleTourPause(){
   tourPlaying=!tourPlaying;
