@@ -935,9 +935,9 @@ function openCamLb(c){
   var img=document.getElementById('camLbImg');
   img.dataset.base=c.img; img.src=camSrc(c.img); img.alt='Live camera: '+c.label;
   img.classList.add('camfill'); img.style.width='';
-  document.getElementById('camLbCap').innerHTML=c.label+' — '+(c.credit||'Caltrans CCTV')+'. <a href="'+c.page+'" target="_blank" rel="noopener">Open the camera page ↗</a>';
-  lb.classList.add('open');
   camLbVidId=camVidIdFor(c);
+  document.getElementById('camLbCap').innerHTML=c.label+' — '+(c.credit||'Caltrans CCTV')+'. <a href="'+c.page+'" target="_blank" rel="noopener">Open the camera page ↗</a>'+(camLbVidId?' · <a href="https://www.youtube.com/watch?v='+camLbVidId+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>':'');
+  lb.classList.add('open');
   var b=document.getElementById('camLbPlay'); if(b) b.style.display=camLbVidId?'block':'none';
   fitCamLb();
 }
@@ -949,7 +949,7 @@ document.getElementById('camLbImg').addEventListener('load',fitCamLb);
 window.addEventListener('resize',function(){ var lb=document.getElementById('cam-lightbox'); if(lb&&lb.classList.contains('open')) fitCamLb(); });
 document.getElementById('camLbPlay').addEventListener('click',function(e){ e.stopPropagation(); if(!camLbVidId) return;
   var f=document.getElementById('camLbVid');
-  f.src='https://www.youtube.com/embed/'+camLbVidId+'?autoplay=1&mute=1&playsinline=1&rel=0';
+  f.src='https://www.youtube-nocookie.com/embed/'+camLbVidId+'?autoplay=1&mute=1&playsinline=1&rel=0';
   f.classList.add('on');
   document.getElementById('camLbImg').style.display='none';
   this.style.display='none'; });
