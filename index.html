@@ -368,6 +368,25 @@ svg.scrub{width:100%;height:64px;display:block;cursor:pointer;touch-action:none}
   </div>
 </div>
 
+<style id="bv-strip-style">
+.bv-strip{max-width:1100px;margin:26px auto 6px;padding:0 16px}
+.bv-strip h3{font-size:19px;margin:0 0 4px}
+.bv-strip .bv-sub{margin:0 0 12px;font-size:14.5px;opacity:.85}
+.bv-grid{display:flex;gap:14px;flex-wrap:wrap}
+.bv-fig{position:relative;margin:0;flex:1 1 280px;max-width:520px}
+.bv-fig img{width:100%;display:block;border-radius:6px;cursor:zoom-in;background:#111}
+.bv-fig figcaption{font-size:13.5px;line-height:1.45;padding:7px 2px 0;opacity:.9}
+.bv-live{position:absolute;top:8px;left:8px;background:#b4532a;color:#fff;border-radius:999px;padding:5px 11px;font:600 12.5px -apple-system,system-ui,sans-serif;letter-spacing:.03em;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+</style>
+<section class="bv-strip" aria-label="Bear Valley live cameras">
+  <h3>Bear Valley — both live cameras</h3>
+  <p class="bv-sub">The resort on SR-4 below Ebbetts Pass runs two live cameras — the same two the Gazette shows. Tap either picture for the full view and the live video.</p>
+  <div class="bv-grid">
+    <figure class="bv-fig"><img class="bv-cam" id="bvSummitImg" alt="Bear Valley Summit Cam — live still" loading="lazy"><figcaption>Bear Valley Summit Cam — live. The date and time stamped in its picture are wrong (the stamp reads April 2025, about seven hours behind): trust the picture, not its clock.</figcaption><span class="bv-live" aria-hidden="true">▶ LIVE VIDEO</span></figure>
+    <figure class="bv-fig"><img class="bv-cam" id="bvBaseImg" alt="Bear Valley Base Area Cam — live still" loading="lazy"><figcaption>Bear Valley Base Area Cam — the resort's base area, live.</figcaption><span class="bv-live" aria-hidden="true">▶ LIVE VIDEO</span></figure>
+  </div>
+</section>
+
 <footer>29 principal paved passes on and near the Sierra crest, including Nevada-side Carson Range crossings (Mount Rose, Daggett, Spooner). “CR” in the original question read as the California crest. Crossed status reflects Dave's log as of November 2026: Tioga, Sonora, Sherman, Mount Rose, Ebbetts, Carson, Monitor, Pacific Grade, Deadman, Luther, Devil's Gate, Echo, Daggett, Donner Summit, Donner Pass, Conway, Spooner, Sherwin, Little Truckee, Brockway, Yuba, Greenhorn, Morgan, Walker, Beckwourth, Tehachapi, and Minaret. Map: MapLibre GL — Topographic © OpenStreetMap contributors, SRTM / OpenTopoMap (CC-BY-SA); Satellite © Esri, Maxar, Earthstar Geographics; terrain shading and 3D relief from AWS Terrain Tiles (Terrarium). Live camera stills are credited on each pass’s card and refreshed in place — Caltrans CCTV for the road cameras, and the resorts’ own live stills for Sonora Pass (Dodge Ridge) and the SR-4 passes (Bear Valley); other resort camera pages are linked, not copied.</footer>
 
 <!-- ——— THE TOUR ——— -->
@@ -953,6 +972,9 @@ document.getElementById('camLbPlay').addEventListener('click',function(e){ e.sto
   f.classList.add('on');
   document.getElementById('camLbImg').style.display='none';
   this.style.display='none'; });
+var BV_BASE={img:"https://i.ytimg.com/vi/gB2fWpBXbBw/hqdefault_live.jpg",page:"https://www.youtube.com/watch?v=gB2fWpBXbBw",credit:"Bear Valley Base Area Cam",label:"Bear Valley Base Area Cam — the resort's base area on SR-4, below Ebbetts Pass",links:[{t:"Bear Valley webcam page",u:"https://www.bearvalley.com/webcam"}]};
+(function(){ var s=document.getElementById('bvSummitImg'); if(s){ s.dataset.base=CAMS['Ebbetts Pass'].img; s.src=camSrc(s.dataset.base); s.onclick=function(){ openCamLb(CAMS['Ebbetts Pass']); }; s.onerror=function(){ var f=s.closest('figure'); if(f) f.style.display='none'; }; }
+  var b=document.getElementById('bvBaseImg'); if(b){ b.dataset.base=BV_BASE.img; b.src=camSrc(BV_BASE.img); b.onclick=function(){ openCamLb(BV_BASE); }; b.onerror=function(){ var f=b.closest('figure'); if(f) f.style.display='none'; }; } })();
 setInterval(function(){
   var img=document.getElementById('stageImg');
   if(img&&!img.hidden&&img.dataset.base) img.src=camSrc(img.dataset.base);
@@ -960,6 +982,8 @@ setInterval(function(){
   if(tourOpen&&ti&&!ti.hidden&&ti.dataset.base) ti.src=camSrc(ti.dataset.base);
   var lb=document.getElementById('cam-lightbox'), li=document.getElementById('camLbImg');
   if(lb&&li&&lb.classList.contains('open')&&li.dataset.base) li.src=camSrc(li.dataset.base);
+  var bvs=document.querySelectorAll('img.bv-cam');
+  for(var k=0;k<bvs.length;k++){ if(bvs[k].dataset.base) bvs[k].src=camSrc(bvs[k].dataset.base); }
 },120000);
 
 /* ——— Stage arrows + swipe + keyboard ——— */
